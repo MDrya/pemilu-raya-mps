@@ -87,7 +87,7 @@ export default function Hero({
       </motion.div>
 
       {/* Hat in the middle, balls on either side. */}
-      <div className="relative mt-8 flex items-end justify-center gap-6 sm:gap-16">
+      <div className="relative mt-16 flex items-end justify-center gap-6 sm:gap-16">
         <img
           src={theme('bola-tumpuk')}
           alt=""

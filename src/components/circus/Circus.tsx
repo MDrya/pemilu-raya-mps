@@ -118,12 +118,18 @@ export function Sparkles({ spots, className = '' }: { spots: SparkleSpec[]; clas
 
 const BURST_PIECES = ['sparkle-a', 'sparkle-b', 'bola3', 'sparkle-a', 'bola2', 'sparkle-b', 'sparkle-a', 'bola3', 'sparkle-b', 'sparkle-a']
 
-/** The magic hat: tap it and stars and balls burst out. */
+/**
+ * The magic hat: tap it and stars and balls burst out. A bobbing "Ketuk topinya!"
+ * tag and a pulsing glow make it obvious it can be tapped; the tag goes away
+ * after the first tap.
+ */
 export function MagicHat({ className = '' }: { className?: string }) {
   const [bursts, setBursts] = useState<{ id: number; pieces: { dx: number; dy: number; rot: number; img: string; size: number }[] }[]>([])
+  const [tapped, setTapped] = useState(false)
   const nextId = useRef(0)
 
   function pop() {
+    setTapped(true)
     const id = nextId.current++
     const pieces = BURST_PIECES.map((img, i) => {
       const angle = (-160 + (140 / (BURST_PIECES.length - 1)) * i + (Math.random() * 16 - 8)) * (Math.PI / 180)
@@ -142,12 +148,32 @@ export function MagicHat({ className = '' }: { className?: string }) {
 
   return (
     <div className={`relative ${className}`}>
+      {!tapped && (
+        <span aria-hidden className="pointer-events-none absolute -top-12 left-1/2 z-10 -translate-x-1/2">
+          <span className="flex flex-col items-center" style={{ animation: 'circus-hint 1.4s ease-in-out infinite' }}>
+            <span className="font-sub flex items-center gap-1.5 rounded-full bg-[#e9b949] px-3.5 py-1 text-sm whitespace-nowrap sm:px-4 sm:py-1.5 sm:text-base text-[#2a1238] shadow-[0_6px_14px_rgb(0_0_0/0.35)] ring-2 ring-[#fff4dc]">
+              <img src={theme('sparkle-b')} alt="" className="w-4" />
+              Ketuk topinya!
+            </span>
+            <span className="-mt-px h-0 w-0 border-x-[8px] border-t-[9px] border-x-transparent border-t-[#e9b949]" />
+          </span>
+        </span>
+      )}
+      {/* Soft pulsing glow behind the hat. */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute top-1/2 left-1/2 size-56 -translate-x-1/2 -translate-y-1/2 rounded-full"
+        style={{
+          background: 'radial-gradient(circle, rgb(246 215 120 / 0.55), rgb(246 215 120 / 0.15) 45%, transparent 68%)',
+          animation: 'circus-glow 2s ease-in-out infinite',
+        }}
+      />
       <button
         type="button"
         onClick={pop}
         aria-label="Topi pesulap — ketuk untuk kejutan"
         title="Ketuk aku!"
-        className="group relative block rounded-full focus-visible:outline-[#f6d778]"
+        className="group relative block cursor-pointer rounded-full focus-visible:outline-[#f6d778]"
       >
         <img
           src={theme('hat')}

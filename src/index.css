@@ -236,3 +236,13 @@
     padding-top: calc(min(100vw, 1600px) * 0.21);
   }
 }
+
+/* Magic hat affordance: the hint tag bobs, the glow pulses. */
+@keyframes circus-hint {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+@keyframes circus-glow {
+  0%, 100% { opacity: 0.55; scale: 0.85; }
+  50% { opacity: 1; scale: 1.08; }
+}
