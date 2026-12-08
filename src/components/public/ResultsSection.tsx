@@ -384,19 +384,11 @@ export default function ResultsSection({
                     aria-label={`${optionLabel(c)}: ${formatInt(votes)} suara`}
                   >
                     <div className="h-full rounded-full" style={{ width: `${barWidth}%`, backgroundColor: c.accent_color }} />
-                    {threshold && (
-                      <span aria-hidden className="absolute inset-y-0 left-1/2 border-l-2 border-dashed border-ink/50" />
-                    )}
                   </div>
                 </li>
               )
             })}
           </ol>
-          {threshold && (
-            <p className="-mt-3 px-2 text-sm text-muted">
-              Garis putus-putus menandai 50% suara. Calon tunggal terpilih hanya jika melewatinya.
-            </p>
-          )}
 
           <dl className="grid gap-4 sm:grid-cols-2">
             <div className="circus-card rounded-2xl p-6">

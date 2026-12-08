@@ -78,17 +78,46 @@
   box-shadow: 0 0 0 3px var(--circus-gold, #e9b949), 0 18px 40px -18px rgb(0 0 0 / 0.55);
 }
 
-/* A frame of marquee bulbs around any box (9-slice of the marquee asset).
-   The frame in the 1400x436 source is ~30px top/bottom and ~64–74px at the
-   sides; slicing just outside it keeps the middle tile pure cream, and the
-   widths use one scale (0.5) so the bulbs keep their shape. */
+/* A marquee frame of bulbs around any box, drawn in CSS so it is seamless at
+   any size: the pink band is the border (one unrepeated pink-paper texture),
+   the inner panel is the cream paper, gold lines inside and out, and the bulbs
+   sit on a ring layer. `space` spreads the bulbs evenly so every corner gets one. */
 .circus-marquee {
-  border-style: solid;
-  border-width: 17px 40px 16px 35px;
-  border-image: url('/theme/marquee.webp') 34 80 32 70 fill / 17px 40px 16px 35px;
-  /* Bulbs repeat along the top and bottom; the sides stretch (a vertical repeat
-     drags a row of the frame into the middle). */
-  border-image-repeat: round stretch;
+  --band: 22px;
+  position: relative;
+  border: var(--band) solid transparent;
+  border-radius: 12px;
+  background:
+    url('/theme/marquee-paper.webp') center / cover padding-box,
+    url('/theme/pink-paper.webp') center / cover border-box;
+  box-shadow:
+    inset 0 0 0 3px #e9b949,
+    inset 0 0 18px rgb(154 106 18 / 0.25),
+    0 0 0 3px #e9b949,
+    0 18px 40px -16px rgb(0 0 0 / 0.55);
+}
+.circus-marquee::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--band));
+  padding: var(--band);
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+      circle,
+      #fffaf2 0 calc(var(--band) * 0.17),
+      #f6b8d2 calc(var(--band) * 0.22),
+      rgb(184 18 95 / 0.55) calc(var(--band) * 0.27),
+      transparent calc(var(--band) * 0.3)
+    )
+    0 0 / var(--band) var(--band) space;
+  /* Only the ring (the band) shows the bulbs, not the inner panel. */
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+@media (min-width: 40rem) {
+  .circus-marquee {
+    --band: 30px;
+  }
 }
 
 .font-sub {
