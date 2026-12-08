@@ -54,7 +54,6 @@ export default function TurnoutSection({ turnout, live }: { turnout: PublicTurno
           />
           <span className="font-display text-2xl text-muted sm:text-3xl">/ {formatInt(total_dpt)}</span>
         </p>
-        <p className="mt-2 text-base text-muted sm:text-lg">pemilih telah menggunakan hak suaranya</p>
 
         <div className="mt-7 flex items-center gap-3 sm:gap-4">
           <div

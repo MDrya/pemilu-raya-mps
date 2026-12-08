@@ -190,3 +190,20 @@
     mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%);
   }
 }
+
+/* Keep the hero text clear of the curtain top (height 0.45 x its width).
+   Narrow screens: start below the whole curtain. Wider screens: the opening
+   between the swags is wide enough just below the center arch. */
+.circus-hero {
+  padding-top: calc(100vw * 0.46 + 0.75rem);
+}
+@media (min-width: 64rem) {
+  .circus-hero {
+    padding-top: calc(100vw * 0.26);
+  }
+}
+@media (min-width: 80rem) {
+  .circus-hero {
+    padding-top: calc(min(100vw, 1600px) * 0.21);
+  }
+}

@@ -89,8 +89,8 @@ function PublicView({ data, extra }: { data: PublicData; extra?: ReactNode }) {
         className="pointer-events-none absolute top-0 right-0 z-10 hidden h-[900px] lg:block"
       />
 
-      {/* Centered between the corner swags; the hero marquee carries the name. */}
-      <header className="relative z-30 flex justify-center px-4 pt-16 pb-2 sm:pt-24">
+      {/* Over the curtain's top band, below the valance; the hero marquee carries the name. */}
+      <header className="absolute inset-x-0 top-[clamp(26px,5vw,76px)] z-30 flex justify-center px-4">
         <nav aria-label="Bagian halaman" className="hidden sm:block">
           <ul className="font-sub flex gap-6 rounded-full bg-[#0f1872]/70 px-6 py-2 text-base text-muted ring-1 ring-[#e9b949]/50 backdrop-blur-sm">
             {nav.map((item) => (

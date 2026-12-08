@@ -70,15 +70,16 @@ export function CurtainIntro() {
 /**
  * The curtain across the top of the page: the full top of the curtain artwork
  * in one piece (band, center arch and both swags), with the scalloped valance
- * in front. 900–1600px wide and centered: narrow screens show the arch, and on
- * wide screens the side drapes fill the edges.
+ * in front. Always the whole curtain, scaled to the screen width (max 1600px,
+ * centered; on wider screens the side drapes fill the edges). Its height is
+ * 0.45 × its width; .circus-hero keeps the page content clear of it.
  */
 export function Valance() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-20 flex justify-center overflow-hidden">
-      <img src={theme('curtain-top')} alt="" className="circus-curtain-top w-full max-w-[1600px] min-w-[900px]" />
+      <img src={theme('curtain-top')} alt="" className="circus-curtain-top w-full max-w-[1600px]" />
       <div
-        className="absolute inset-x-0 top-0 h-12 sm:h-16"
+        className="absolute inset-x-0 top-0 h-[clamp(22px,4.5vw,64px)]"
         style={{ backgroundImage: `url(${theme('valance')})`, backgroundSize: 'auto 100%', backgroundRepeat: 'repeat-x' }}
       />
     </div>

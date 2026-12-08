@@ -35,7 +35,7 @@ export default function Hero({
   ]
 
   return (
-    <section aria-labelledby="hero-title" className="relative pt-28 pb-12 text-center sm:pt-36 sm:pb-16 2xl:pt-44">
+    <section aria-labelledby="hero-title" className="circus-hero relative pb-12 text-center sm:pb-16">
       {/* Spotlight sweeping across the stage. */}
       <div
         aria-hidden
