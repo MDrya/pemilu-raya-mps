@@ -149,7 +149,7 @@ export function MagicHat({ className = '' }: { className?: string }) {
   return (
     <div className={`relative ${className}`}>
       {!tapped && (
-        <span aria-hidden className="pointer-events-none absolute -top-12 left-1/2 z-10 -translate-x-1/2">
+        <span aria-hidden className="pointer-events-none absolute -top-12 left-1/2 z-10 w-max -translate-x-1/2">
           <span className="flex flex-col items-center" style={{ animation: 'circus-hint 1.4s ease-in-out infinite' }}>
             <span className="font-sub flex items-center gap-1.5 rounded-full bg-[#e9b949] px-3.5 py-1 text-sm whitespace-nowrap sm:px-4 sm:py-1.5 sm:text-base text-[#2a1238] shadow-[0_6px_14px_rgb(0_0_0/0.35)] ring-2 ring-[#fff4dc]">
               <img src={theme('sparkle-b')} alt="" className="w-4" />
