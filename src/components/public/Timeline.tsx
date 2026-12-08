@@ -2,34 +2,42 @@ import { motion } from 'motion/react'
 import { activeStage, ELECTION, TIMELINE } from '../../config/election'
 import type { ElectionStatus } from '../../lib/types'
 import { DESKTOP_QUERY, useMediaQuery } from '../../lib/useMediaQuery'
+import { theme } from '../circus/theme'
 import { CheckIcon } from '../icons'
 import SectionHeading from './SectionHeading'
 
 type StageState = 'done' | 'active' | 'upcoming'
 
-const spring = { type: 'spring', stiffness: 260, damping: 30 } as const
+// The four card-suit chairs from the schedule post, cycled across the stages.
+const CHAIRS = ['kursi-club', 'kursi-diamond', 'kursi-hearts', 'kursi-spade']
 
-function StageDot({ state, layoutId }: { state: StageState; layoutId: string }) {
+function StageChair({ index, state, size }: { index: number; state: StageState; size: 'lg' | 'sm' }) {
+  const box = size === 'lg' ? 'h-32 w-24' : 'h-16 w-12'
   return (
-    <span className="relative flex size-9 shrink-0 items-center justify-center">
+    <span className={`relative flex shrink-0 items-end justify-center ${box}`}>
       {state === 'active' && (
-        <motion.span
-          layoutId={layoutId}
-          transition={spring}
-          className="absolute inset-0 rounded-full bg-ink/10 ring-2 ring-ink"
+        <img
+          src={theme('sunburst-gold')}
+          alt=""
+          aria-hidden
+          className="absolute top-1/2 left-1/2 max-w-none -translate-x-1/2 -translate-y-1/2"
+          style={{ width: size === 'lg' ? 170 : 84, animation: 'circus-spin 18s linear infinite' }}
         />
       )}
-      <span
-        className={`relative flex items-center justify-center rounded-full transition-all duration-500 ${
-          state === 'done'
-            ? 'size-7 bg-ink text-paper'
-            : state === 'active'
-              ? 'size-4 bg-ink'
-              : 'size-4 border-2 border-line bg-paper'
+      <img
+        src={theme(CHAIRS[index % CHAIRS.length])}
+        alt=""
+        aria-hidden
+        className={`relative h-full object-contain transition-all duration-500 ${
+          state === 'upcoming' ? 'opacity-40 grayscale' : 'drop-shadow-[0_8px_10px_rgb(0_0_0/0.45)]'
         }`}
-      >
-        {state === 'done' && <CheckIcon width={15} height={15} strokeWidth={3} />}
-      </span>
+        style={state === 'active' ? { animation: 'circus-bob 2.8s ease-in-out infinite' } : undefined}
+      />
+      {state === 'done' && (
+        <span className="absolute -right-1 bottom-0 flex size-6 items-center justify-center rounded-full bg-[#e9b949] text-[#2a1238] ring-2 ring-[#fff4dc]">
+          <CheckIcon width={14} height={14} strokeWidth={3} />
+        </span>
+      )}
     </span>
   )
 }
@@ -38,7 +46,7 @@ function StageText({ title, date, state }: { title: string; date: string; state:
   return (
     <>
       <p
-        className={`font-semibold text-balance transition-colors duration-500 ${
+        className={`font-sub text-lg leading-tight text-balance transition-colors duration-500 ${
           state === 'upcoming' ? 'text-muted' : 'text-ink'
         }`}
       >
@@ -49,7 +57,7 @@ function StageText({ title, date, state }: { title: string; date: string; state:
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="mt-2 inline-block rounded-full bg-ink px-2.5 py-0.5 text-xs font-semibold text-paper"
+          className="font-sub mt-2 inline-block rounded-full bg-[#e9b949] px-3 py-0.5 text-xs tracking-wider text-[#2a1238] uppercase"
         >
           Tahap saat ini
         </motion.p>
@@ -61,8 +69,7 @@ function StageText({ title, date, state }: { title: string; date: string; state:
 export default function Timeline({ status }: { status: ElectionStatus }) {
   const isDesktop = useMediaQuery(DESKTOP_QUERY)
   const active = activeStage(status)
-  const stateOf = (i: number): StageState =>
-    i < active ? 'done' : i === active ? 'active' : 'upcoming'
+  const stateOf = (i: number): StageState => (i < active ? 'done' : i === active ? 'active' : 'upcoming')
   const last = TIMELINE.length - 1
 
   return (
@@ -71,27 +78,27 @@ export default function Timeline({ status }: { status: ElectionStatus }) {
 
       {isDesktop ? (
         <ol className="relative grid" style={{ gridTemplateColumns: `repeat(${TIMELINE.length}, 1fr)` }}>
-          {/* Track between the first and last dot centers, filled up to the active stage. */}
+          {/* Gold rope between the chairs, filled up to the active stage. */}
           <div
             aria-hidden
-            className="absolute top-[17px] h-0.5 bg-line"
+            className="absolute top-[118px] h-1 rounded-full bg-white/20"
             style={{ left: `calc(100% / ${TIMELINE.length * 2})`, right: `calc(100% / ${TIMELINE.length * 2})` }}
           >
             <motion.div
-              className="h-full bg-ink"
+              className="h-full rounded-full bg-[#e9b949]"
               initial={false}
               animate={{ width: `${(active / last) * 100}%` }}
-              transition={spring}
+              transition={{ type: 'spring', stiffness: 260, damping: 30 }}
             />
           </div>
           {TIMELINE.map((stage, i) => (
             <li
               key={stage.title}
               aria-current={i === active ? 'step' : undefined}
-              className="flex flex-col items-center px-2 text-center"
+              className="relative flex flex-col items-center px-2 text-center"
             >
-              <StageDot state={stateOf(i)} layoutId="timeline-active-h" />
-              <div className="mt-4">
+              <StageChair index={i} state={stateOf(i)} size="lg" />
+              <div className="mt-5">
                 <StageText {...stage} state={stateOf(i)} />
               </div>
             </li>
@@ -103,18 +110,18 @@ export default function Timeline({ status }: { status: ElectionStatus }) {
             <li
               key={stage.title}
               aria-current={i === active ? 'step' : undefined}
-              className="relative flex gap-4 pb-8 last:pb-0"
+              className="relative flex items-center gap-5 pb-6 last:pb-0"
             >
               {i < last && (
                 <span
                   aria-hidden
-                  className={`absolute top-9 bottom-0 left-[17px] w-0.5 transition-colors duration-500 ${
-                    i < active ? 'bg-ink' : 'bg-line'
+                  className={`absolute top-16 bottom-0 left-[22px] w-1 rounded-full transition-colors duration-500 ${
+                    i < active ? 'bg-[#e9b949]' : 'bg-white/20'
                   }`}
                 />
               )}
-              <StageDot state={stateOf(i)} layoutId="timeline-active-v" />
-              <div className="pt-1.5">
+              <StageChair index={i} state={stateOf(i)} size="sm" />
+              <div>
                 <StageText {...stage} state={stateOf(i)} />
               </div>
             </li>

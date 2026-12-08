@@ -5,6 +5,8 @@ import { formatInt, formatPercent } from '../../lib/format'
 import type { Candidate, PublicResult, PublicTurnout } from '../../lib/types'
 import { EmptyBoxIcon } from '../icons'
 import { OptionMark } from './CandidateDetails'
+import { Sparkles } from '../circus/Circus'
+import { theme } from '../circus/theme'
 import SectionHeading from './SectionHeading'
 
 const ease = [0.16, 1, 0.3, 1] as const
@@ -79,17 +81,26 @@ function Intro() {
       initial={{ opacity: 0, scale: 0.97 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.5, ease }}
-      className="flex min-h-72 flex-col items-center justify-center gap-4 rounded-3xl bg-ink p-10 text-center text-paper"
+      className="relative flex min-h-80 flex-col items-center justify-center gap-4 overflow-hidden rounded-3xl p-10 text-center ring-4 ring-[#e9b949]"
+      style={{ backgroundImage: `url(${theme('curtain-fabric')})`, backgroundSize: 'auto 100%' }}
       role="status"
     >
-      <p className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">Pemungutan suara telah ditutup</p>
-      <p className="flex items-center gap-2 text-xl text-paper/75">
+      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,rgb(255_244_220/0.25),transparent_65%)]" />
+      <img
+        src={theme('bell')}
+        alt=""
+        aria-hidden
+        className="relative w-20 origin-top"
+        style={{ animation: 'circus-ring 1.4s ease-in-out infinite' }}
+      />
+      <p className="gold-text relative font-display text-4xl sm:text-5xl">Pemungutan suara telah ditutup</p>
+      <p className="font-sub relative flex items-center gap-2 text-xl text-[#fff4dc]">
         Suara sedang dihitung
         <span aria-hidden className="flex gap-1">
           {[0, 1, 2].map((i) => (
             <motion.span
               key={i}
-              className="size-1.5 rounded-full bg-paper/75"
+              className="size-1.5 rounded-full bg-[#fff4dc]"
               animate={{ opacity: [0.2, 1, 0.2] }}
               transition={{ duration: 1.2, repeat: Infinity, delay: i * 0.2 }}
             />
@@ -97,6 +108,33 @@ function Intro() {
         </span>
       </p>
     </motion.div>
+  )
+}
+
+/** Winner (or empty pedestal) under a spinning sunburst, with sparkles. */
+function PedestalStage({ emblem }: { emblem: 'hat' | 'empty' }) {
+  return (
+    <div aria-hidden className="relative mx-auto flex w-56 shrink-0 flex-col items-center sm:w-64">
+      <img
+        src={theme('sunburst-gold')}
+        alt=""
+        className="absolute top-0 left-1/2 w-[130%] max-w-none -translate-x-1/2 -translate-y-[18%] opacity-70"
+        style={{ animation: 'circus-spin 14s linear infinite' }}
+      />
+      <Sparkles
+        spots={[
+          { top: '-6%', left: '6%', size: 30, delay: 0, variant: 'a' },
+          { top: '10%', left: '84%', size: 26, delay: 0.7, variant: 'b' },
+          { top: '40%', left: '-4%', size: 22, delay: 1.3, variant: 'b' },
+        ]}
+      />
+      {emblem === 'hat' ? (
+        <img src={theme('hat')} alt="" className="relative z-10 -mb-4 w-32" style={{ animation: 'circus-bob 2.6s ease-in-out infinite' }} />
+      ) : (
+        <div className="h-16" />
+      )}
+      <img src={theme('pedestal')} alt="" className="relative w-full drop-shadow-[0_14px_18px_rgb(0_0_0/0.45)]" />
+    </div>
   )
 }
 
@@ -132,7 +170,7 @@ function decideOutcome(candidates: Candidate[], votes: number[]): OutcomeResult 
 
 function Outcome({ outcome, threshold }: { outcome: OutcomeResult; threshold: boolean }) {
   if (outcome.kind === 'none') {
-    return <p className="rounded-3xl bg-white p-8 text-lg text-muted ring-1 ring-line">Tidak ada suara yang tercatat.</p>
+    return <p className="circus-card rounded-3xl p-8 text-lg text-muted">Tidak ada suara yang tercatat.</p>
   }
 
   const reveal = {
@@ -143,10 +181,10 @@ function Outcome({ outcome, threshold }: { outcome: OutcomeResult; threshold: bo
 
   if (outcome.kind === 'tie') {
     return (
-      <motion.div {...reveal} className="rounded-3xl bg-ink p-8 text-paper sm:p-10">
-        <p className="text-sm font-semibold tracking-widest text-paper/70 uppercase">Hasil akhir</p>
-        <p className="mt-2 font-display text-5xl font-extrabold tracking-tight sm:text-6xl">Hasil Imbang</p>
-        <p className="mt-3 text-lg text-paper/80">
+      <motion.div {...reveal} className="circus-marquee circus-light px-6 py-6 text-center sm:px-10">
+        <p className="font-sub text-sm tracking-widest text-muted uppercase">Hasil akhir</p>
+        <p className="mt-2 font-display text-5xl text-[#b8125f] sm:text-6xl">Hasil Imbang</p>
+        <p className="mt-3 text-lg text-muted">
           {outcome.tied.map(optionLabel).join(' dan ')} memperoleh suara terbanyak yang sama.
         </p>
       </motion.div>
@@ -155,16 +193,23 @@ function Outcome({ outcome, threshold }: { outcome: OutcomeResult; threshold: bo
 
   if (outcome.kind === 'kotak_kosong') {
     return (
-      <motion.div {...reveal} className="rounded-3xl bg-ink p-8 text-paper sm:p-10">
-        <p className="text-sm font-semibold tracking-widest text-paper/70 uppercase">Hasil akhir</p>
-        <p className="mt-2 flex items-center gap-4 font-display text-5xl font-extrabold tracking-tight sm:text-6xl">
-          <EmptyBoxIcon className="size-[0.85em] shrink-0" />
-          Kotak Kosong Menang
-        </p>
-        <p className="mt-3 max-w-2xl text-lg text-paper/80">
-          {outcome.calon.ketua_nama} memperoleh {formatPercent(outcome.pct)}% suara, tidak lebih dari 50%. Calon
-          tunggal dinyatakan tidak terpilih.
-        </p>
+      <motion.div
+        {...reveal}
+        className="relative flex flex-col items-center gap-6 overflow-hidden rounded-3xl p-8 text-center text-[#fff4dc] ring-4 ring-[#e9b949] sm:flex-row sm:p-10 sm:text-left"
+        style={{ backgroundImage: `url(${theme('bg-sunburst')})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
+      >
+        <PedestalStage emblem="empty" />
+        <div className="relative">
+          <p className="font-sub text-sm tracking-widest text-[#f6d778] uppercase">Hasil akhir</p>
+          <p className="gold-text mt-2 flex items-center justify-center gap-3 font-display text-5xl sm:justify-start sm:text-6xl">
+            <EmptyBoxIcon className="size-[0.8em] shrink-0" />
+            Kotak Kosong Menang
+          </p>
+          <p className="mt-3 max-w-xl text-lg text-[#fff4dc]/90">
+            {outcome.calon.ketua_nama} memperoleh {formatPercent(outcome.pct)}% suara, tidak lebih dari 50%. Calon
+            tunggal dinyatakan tidak terpilih.
+          </p>
+        </div>
       </motion.div>
     )
   }
@@ -173,27 +218,42 @@ function Outcome({ outcome, threshold }: { outcome: OutcomeResult; threshold: bo
   return (
     <motion.div
       {...reveal}
-      className="relative overflow-hidden rounded-3xl p-8 text-white sm:p-10"
-      style={{ backgroundColor: winner.accent_color }}
+      className="relative flex flex-col items-center gap-6 overflow-hidden rounded-3xl p-8 text-center text-white ring-4 ring-[#e9b949] sm:flex-row sm:p-10 sm:text-left"
+      style={{
+        backgroundColor: winner.accent_color,
+        backgroundImage: `radial-gradient(ellipse at 30% 30%, rgb(255 244 220 / 0.25), transparent 60%), url(${theme('curtain-fabric')})`,
+        backgroundSize: 'auto, auto 100%',
+        backgroundBlendMode: 'normal, soft-light',
+      }}
     >
-      <p className="text-sm font-semibold tracking-widest text-white/75 uppercase">
-        {winner.wakil_nama ? 'Pasangan calon terpilih' : 'Calon terpilih'}
-      </p>
-      <div className="mt-3 flex flex-wrap items-end gap-x-6 gap-y-2">
-        <OptionMark candidate={winner} className="text-8xl leading-[0.85]" />
-        <p className="font-display text-2xl leading-tight font-bold sm:text-3xl">
-          {winner.ketua_nama}
-          {winner.wakil_nama && (
-            <>
-              <br />
-              <span className="text-white/85">&amp; {winner.wakil_nama}</span>
-            </>
-          )}
+      <PedestalStage emblem="hat" />
+      <div className="relative">
+        <p className="font-sub flex items-center justify-center gap-2 text-sm tracking-widest text-[#f6d778] uppercase sm:justify-start">
+          <img
+            src={theme('bell')}
+            alt=""
+            aria-hidden
+            className="w-7 origin-top"
+            style={{ animation: 'circus-ring 1.6s ease-in-out 3' }}
+          />
+          {winner.wakil_nama ? 'Pasangan calon terpilih' : 'Calon terpilih'}
         </p>
+        <div className="mt-3 flex flex-wrap items-end justify-center gap-x-6 gap-y-2 sm:justify-start">
+          <OptionMark candidate={winner} className="gold-text text-8xl leading-[0.85]" />
+          <p className="font-display text-2xl leading-tight sm:text-4xl">
+            {winner.ketua_nama}
+            {winner.wakil_nama && (
+              <>
+                <br />
+                <span className="text-white/85">&amp; {winner.wakil_nama}</span>
+              </>
+            )}
+          </p>
+        </div>
+        {threshold && (
+          <p className="mt-4 text-white/90">Memperoleh {formatPercent(pct)}% suara, melampaui batas 50%.</p>
+        )}
       </div>
-      {threshold && (
-        <p className="mt-4 text-white/85">Memperoleh {formatPercent(pct)}% suara, melampaui batas 50%.</p>
-      )}
     </motion.div>
   )
 }
@@ -242,7 +302,7 @@ export default function ResultsSection({
             <button
               type="button"
               onClick={onReplay}
-              className="rounded-xl px-3 py-2 text-sm font-semibold text-muted ring-1 ring-line hover:bg-white hover:text-ink"
+              className="font-sub rounded-full bg-[#e9b949] px-4 py-2 text-sm text-[#2a1238] shadow-md hover:bg-[#f6d778]"
             >
               ↻ Putar ulang penghitungan
             </button>
@@ -263,7 +323,7 @@ export default function ResultsSection({
           {done ? (
             <Outcome outcome={outcome} threshold={threshold} />
           ) : (
-            <div className="rounded-3xl bg-white p-6 ring-1 ring-line sm:p-8" role="status" aria-live="off">
+            <div className="circus-card rounded-3xl p-6 sm:p-8" role="status" aria-live="off">
               <p className="flex items-baseline justify-between gap-4">
                 <span className="font-display text-2xl font-bold">Menghitung suara…</span>
                 <span className="font-display text-xl font-bold tabular-nums">
@@ -271,12 +331,12 @@ export default function ResultsSection({
                 </span>
               </p>
               <div className="mt-3 h-2 overflow-hidden rounded-full bg-paper ring-1 ring-line">
-                <div className="h-full rounded-full bg-ink" style={{ width: `${total ? (counted / total) * 100 : 0}%` }} />
+                <div className="circus-stripes h-full rounded-full" style={{ width: `${total ? (counted / total) * 100 : 0}%` }} />
               </div>
             </div>
           )}
 
-          <ol className="grid gap-5 rounded-3xl bg-white p-6 ring-1 ring-line sm:p-10">
+          <ol className="circus-marquee circus-light grid gap-5 px-4 py-4 sm:px-8 sm:py-6">
             {candidates.map((c, i) => {
               const votes = counts[i]
               // Share of the ballots counted so far; the bar grows toward its final share.
@@ -307,7 +367,7 @@ export default function ResultsSection({
                         <motion.span
                           initial={{ opacity: 0, scale: 0.8 }}
                           animate={{ opacity: 1, scale: 1 }}
-                          className="rounded-full bg-ink px-2.5 py-0.5 text-xs font-semibold text-paper"
+                          className="rounded-full bg-[#e9b949] px-2.5 py-0.5 text-xs font-semibold text-[#2a1238]"
                         >
                           {isKotakKosong(c) ? 'Menang' : 'Terpilih'}
                         </motion.span>
@@ -339,11 +399,11 @@ export default function ResultsSection({
           )}
 
           <dl className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl bg-white p-6 ring-1 ring-line">
+            <div className="circus-card rounded-2xl p-6">
               <dt className="text-sm text-muted">Total suara</dt>
               <dd className="font-display text-4xl font-bold tabular-nums">{formatInt(total)}</dd>
             </div>
-            <div className="rounded-2xl bg-white p-6 ring-1 ring-line">
+            <div className="circus-card rounded-2xl p-6">
               <dt className="text-sm text-muted">Partisipasi akhir</dt>
               <dd className="font-display text-4xl font-bold tabular-nums">
                 {formatPercent(turnoutPct)}%

@@ -20,3 +20,143 @@
     @apply outline-2 outline-offset-2 outline-ink;
   }
 }
+
+/* =============================================================================
+   PEMIRA IMDI 2027 — "The Greatest Ringmaster" circus theme (public page only).
+   Inside .circus the design tokens switch to the circus palette, so existing
+   utilities (text-ink, text-muted, ring-line, bg-paper) adapt. Cards use
+   .circus-card, which switches the tokens back to dark-on-cream.
+   Assets live in public/theme (from the PEMIRA graphics kit).
+   ============================================================================= */
+
+@font-face {
+  font-family: 'Sandana';
+  src: url('/fonts/Sandana.ttf') format('truetype');
+  font-display: swap;
+}
+
+.circus {
+  --color-ink: #fff4dc;
+  --color-muted: #cfd5ff;
+  --color-line: rgb(255 255 255 / 0.22);
+  --color-paper: #0f1872;
+  --font-display: 'Sandana', 'Bricolage Grotesque', serif;
+  --font-sans: 'Esteban', 'Inter', serif;
+  --circus-blue: #1b2bb0;
+  --circus-magenta: #b8125f;
+  --circus-gold: #e9b949;
+  --circus-cream: #fff4dc;
+
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  background-color: #0f1872;
+  isolation: isolate;
+}
+
+/* The swirl stays put while the page scrolls. A fixed layer instead of
+   background-attachment: fixed, which repaints badly and is ignored on phones. */
+.circus::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgb(255 255 255 / 0.14), transparent 60%),
+    linear-gradient(rgb(10 16 90 / 0.55), rgb(10 16 90 / 0.75)),
+    url('/theme/bg-swirl.webp');
+  background-size: auto, auto, cover;
+  background-position: center;
+}
+
+.circus-card {
+  --color-ink: #2a1238;
+  --color-muted: #6d5b78;
+  --color-line: #ead9b8;
+  --color-paper: #fbecd0;
+  color: var(--color-ink);
+  background: linear-gradient(#fff8e8, #fbecd0);
+  box-shadow: 0 0 0 3px var(--circus-gold, #e9b949), 0 18px 40px -18px rgb(0 0 0 / 0.55);
+}
+
+/* A frame of marquee bulbs around any box (9-slice of the marquee asset). */
+.circus-marquee {
+  border-style: solid;
+  border-width: 22px;
+  border-image: url('/theme/marquee.webp') 34 fill / 22px round;
+  animation: circus-bulbs 1.6s ease-in-out infinite alternate;
+}
+
+.font-sub {
+  font-family: 'Stoke', 'Esteban', serif;
+}
+
+.gold-text {
+  color: #f6d778;
+  text-shadow: 0 2px 0 #9a6a12, 0 6px 18px rgb(0 0 0 / 0.45);
+}
+
+.circus-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--circus-magenta) 0 14px,
+    #f7d9a8 14px 28px
+  );
+  background-size: 40px 40px;
+  animation: circus-stripes 1.2s linear infinite;
+}
+
+@keyframes circus-bulbs {
+  from { filter: brightness(1) saturate(1); }
+  to { filter: brightness(1.12) saturate(1.15); }
+}
+@keyframes circus-stripes {
+  to { background-position: 40px 0; }
+}
+@keyframes circus-twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.7) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.05) rotate(12deg); }
+}
+@keyframes circus-bob {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-14px) rotate(3deg); }
+}
+@keyframes circus-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes circus-sway {
+  0%, 100% { transform: rotate(-1.2deg); }
+  50% { transform: rotate(1.2deg); }
+}
+@keyframes circus-ring {
+  0%, 100% { transform: rotate(0deg); }
+  15% { transform: rotate(18deg); }
+  30% { transform: rotate(-16deg); }
+  45% { transform: rotate(12deg); }
+  60% { transform: rotate(-8deg); }
+  75% { transform: rotate(4deg); }
+}
+@keyframes circus-curtain-left {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-102%); }
+}
+@keyframes circus-curtain-right {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(102%); }
+}
+@keyframes circus-burst {
+  0% { opacity: 1; transform: translate(0, 0) scale(0.4) rotate(0deg); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1) rotate(var(--rot)); }
+}
+@keyframes circus-spotlight {
+  0%, 100% { transform: translateX(-18%) rotate(-8deg); }
+  50% { transform: translateX(18%) rotate(8deg); }
+}
+
+/* Dark-on-cream tokens without the card frame (e.g. inside a marquee). */
+.circus-light {
+  --color-ink: #2a1238;
+  --color-muted: #6d5b78;
+  --color-line: #ead9b8;
+  --color-paper: #fbecd0;
+  color: var(--color-ink);
+}

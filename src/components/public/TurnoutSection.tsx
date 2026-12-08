@@ -43,20 +43,20 @@ export default function TurnoutSection({ turnout, live }: { turnout: PublicTurno
         aside={status === 'dibuka' && <LiveIndicator live={live} />}
       />
 
-      <div className="rounded-3xl bg-white p-6 ring-1 ring-line sm:p-10">
+      <div className="circus-marquee circus-light px-4 py-4 sm:px-8 sm:py-6">
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
           <p aria-live="polite" className="max-w-xl">
             <AnimatedNumber
               value={voted_count}
               format={formatInt}
-              className="block font-display text-7xl leading-none font-extrabold tracking-tight tabular-nums sm:text-9xl"
+              className="block font-display text-7xl leading-none text-[#b8125f] tabular-nums sm:text-9xl"
             />
             <span className="mt-3 block text-lg text-muted sm:text-xl">
               dari <strong className="font-semibold text-ink">{formatInt(total_dpt)} pemilih</strong>{' '}
               telah menggunakan hak suaranya
             </span>
           </p>
-          <p className="font-display text-5xl font-bold tabular-nums sm:text-6xl">
+          <p className="font-display text-5xl text-[#2337b3] tabular-nums sm:text-6xl">
             <AnimatedNumber value={percentage} format={formatPercent} />
             <span className="text-muted">%</span>
           </p>
@@ -68,10 +68,10 @@ export default function TurnoutSection({ turnout, live }: { turnout: PublicTurno
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(percentage)}
-          className="mt-8 h-4 overflow-hidden rounded-full bg-paper ring-1 ring-line"
+          className="mt-8 h-6 overflow-hidden rounded-full bg-[#fff8e8] ring-2 ring-[#e9b949]"
         >
           <motion.div
-            className="h-full rounded-full bg-ink"
+            className="circus-stripes h-full rounded-full"
             initial={{ width: 0 }}
             animate={{ width: `${percentage}%` }}
             transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}

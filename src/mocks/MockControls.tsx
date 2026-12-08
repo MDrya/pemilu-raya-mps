@@ -17,7 +17,7 @@ export default function MockControls({
   const button =
     'rounded-md px-2.5 py-1.5 text-xs font-medium ring-1 ring-line hover:bg-paper aria-pressed:bg-ink aria-pressed:text-paper aria-pressed:ring-ink'
   return (
-    <aside className="fixed right-4 bottom-4 z-50 w-64 rounded-xl bg-white p-3 text-ink shadow-lg ring-1 ring-line">
+    <aside className="circus-light fixed right-4 bottom-4 z-50 w-64 rounded-xl bg-white p-3 text-ink shadow-lg ring-1 ring-line">
       <p className="mb-2 text-[11px] font-semibold tracking-widest text-muted uppercase">
         Mock data (dev)
       </p>

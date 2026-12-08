@@ -1,0 +1,188 @@
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { theme } from './theme'
+
+// Decorative pieces for the "Greatest Ringmaster" theme. Images live in public/theme.
+
+const CURTAIN_KEY = 'pemira-curtain-opened'
+
+/** Red curtains that slide open over the page, once per browser session. Click to skip. */
+export function CurtainIntro() {
+  const [phase, setPhase] = useState<'closed' | 'opening' | 'gone'>(() => {
+    try {
+      return sessionStorage.getItem(CURTAIN_KEY) ? 'gone' : 'closed'
+    } catch {
+      return 'gone'
+    }
+  })
+
+  useEffect(() => {
+    if (phase !== 'closed') return
+    const open = setTimeout(() => setPhase('opening'), 900)
+    return () => clearTimeout(open)
+  }, [phase])
+
+  useEffect(() => {
+    if (phase !== 'opening') return
+    try {
+      sessionStorage.setItem(CURTAIN_KEY, '1')
+    } catch {
+      // Private mode: the curtain simply plays again next time.
+    }
+    const done = setTimeout(() => setPhase('gone'), 1700)
+    return () => clearTimeout(done)
+  }, [phase])
+
+  if (phase === 'gone') return null
+  const panel: CSSProperties = {
+    backgroundImage: `url(${theme('curtain-fabric')})`,
+    backgroundSize: 'auto 100%',
+    animationDuration: '1.6s',
+    animationTimingFunction: 'cubic-bezier(0.7, 0, 0.3, 1)',
+    animationFillMode: 'forwards',
+  }
+
+  return (
+    <div
+      aria-hidden
+      onClick={() => setPhase('opening')}
+      className="fixed inset-0 z-[60] flex cursor-pointer overflow-hidden"
+    >
+      <div
+        className="h-full w-1/2 shadow-[inset_-30px_0_40px_rgb(0_0_0/0.45)]"
+        style={{ ...panel, animationName: phase === 'opening' ? 'circus-curtain-left' : 'none' }}
+      />
+      <div
+        className="h-full w-1/2 shadow-[inset_30px_0_40px_rgb(0_0_0/0.45)]"
+        style={{ ...panel, backgroundPosition: 'right', animationName: phase === 'opening' ? 'circus-curtain-right' : 'none' }}
+      />
+      <div
+        className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 text-center transition-opacity duration-500"
+        style={{ opacity: phase === 'opening' ? 0 : 1 }}
+      >
+        <p className="font-sub text-lg tracking-[0.3em] text-[#f6d778] uppercase">Pemira IMDI-ITB 2027</p>
+        <p className="gold-text px-6 font-[Sandana] text-5xl sm:text-7xl">The Greatest Ringmaster</p>
+        <p className="font-sub mt-4 text-sm text-[#fff4dc]/80">Ketuk untuk membuka tirai</p>
+      </div>
+    </div>
+  )
+}
+
+/** Top-of-page valance with corner swags. */
+export function Valance() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-20">
+      <div
+        className="h-14 w-full sm:h-20"
+        style={{ backgroundImage: `url(${theme('valance')})`, backgroundSize: 'auto 100%', backgroundRepeat: 'repeat-x' }}
+      />
+      <img src={theme('swag-left')} alt="" className="absolute top-0 left-0 w-[34vw] max-w-[440px] min-w-[150px]" />
+      <img src={theme('swag-right')} alt="" className="absolute top-0 right-0 w-[34vw] max-w-[440px] min-w-[150px]" />
+    </div>
+  )
+}
+
+interface SparkleSpec {
+  top: string
+  left: string
+  size: number
+  delay: number
+  variant: 'a' | 'b'
+}
+
+/** Twinkling gold sparkles at fixed, hand-placed spots. */
+export function Sparkles({ spots, className = '' }: { spots: SparkleSpec[]; className?: string }) {
+  return (
+    <div aria-hidden className={`pointer-events-none absolute inset-0 ${className}`}>
+      {spots.map((s, i) => (
+        <img
+          key={i}
+          src={theme(s.variant === 'a' ? 'sparkle-a' : 'sparkle-b')}
+          alt=""
+          className="absolute"
+          style={{
+            top: s.top,
+            left: s.left,
+            width: s.size,
+            animation: `circus-twinkle ${2.4 + (i % 3) * 0.6}s ease-in-out ${s.delay}s infinite`,
+          }}
+        />
+      ))}
+    </div>
+  )
+}
+
+const BURST_PIECES = ['sparkle-a', 'sparkle-b', 'bola3', 'sparkle-a', 'bola2', 'sparkle-b', 'sparkle-a', 'bola3', 'sparkle-b', 'sparkle-a']
+
+/** The magic hat: tap it and stars and balls burst out. */
+export function MagicHat({ className = '' }: { className?: string }) {
+  const [bursts, setBursts] = useState<{ id: number; pieces: { dx: number; dy: number; rot: number; img: string; size: number }[] }[]>([])
+  const nextId = useRef(0)
+
+  function pop() {
+    const id = nextId.current++
+    const pieces = BURST_PIECES.map((img, i) => {
+      const angle = (-160 + (140 / (BURST_PIECES.length - 1)) * i + (Math.random() * 16 - 8)) * (Math.PI / 180)
+      const dist = 120 + Math.random() * 120
+      return {
+        dx: Math.cos(angle) * dist,
+        dy: Math.sin(angle) * dist,
+        rot: Math.random() * 540 - 270,
+        img,
+        size: img.startsWith('bola') ? 26 + Math.random() * 14 : 30 + Math.random() * 22,
+      }
+    })
+    setBursts((b) => [...b, { id, pieces }])
+    setTimeout(() => setBursts((b) => b.filter((x) => x.id !== id)), 1300)
+  }
+
+  return (
+    <div className={`relative ${className}`}>
+      <button
+        type="button"
+        onClick={pop}
+        aria-label="Topi pesulap — ketuk untuk kejutan"
+        title="Ketuk aku!"
+        className="group relative block rounded-full focus-visible:outline-[#f6d778]"
+      >
+        <img
+          src={theme('hat')}
+          alt=""
+          className="w-36 drop-shadow-[0_12px_18px_rgb(0_0_0/0.45)] transition-transform group-hover:-rotate-6 group-active:scale-90 sm:w-44"
+          style={{ animation: 'circus-sway 3.5s ease-in-out infinite' }}
+        />
+      </button>
+      {bursts.map((b) =>
+        b.pieces.map((p, i) => (
+          <img
+            key={`${b.id}-${i}`}
+            src={theme(p.img)}
+            alt=""
+            aria-hidden
+            className="pointer-events-none absolute top-[30%] left-1/2"
+            style={
+              {
+                width: p.size,
+                marginLeft: -p.size / 2,
+                '--dx': `${p.dx}px`,
+                '--dy': `${p.dy}px`,
+                '--rot': `${p.rot}deg`,
+                animation: 'circus-burst 1.2s cubic-bezier(0.2, 0.8, 0.3, 1) forwards',
+              } as CSSProperties
+            }
+          />
+        )),
+      )}
+    </div>
+  )
+}
+
+/** Wooden stage floor strip with striped skirt, tiled across the width. */
+export function StageFloor() {
+  return (
+    <div
+      aria-hidden
+      className="h-24 w-full sm:h-32"
+      style={{ backgroundImage: `url(${theme('stage-floor')})`, backgroundSize: 'auto 100%', backgroundRepeat: 'repeat-x', backgroundPosition: 'bottom' }}
+    />
+  )
+}

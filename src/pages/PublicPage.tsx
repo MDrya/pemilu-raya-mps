@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
+import { CurtainIntro, StageFloor, Valance } from '../components/circus/Circus'
+import { theme } from '../components/circus/theme'
 import CandidatePanels from '../components/public/CandidatePanels'
 import Hero from '../components/public/Hero'
 import ResultsSection from '../components/public/ResultsSection'
@@ -53,18 +55,28 @@ function PublicView({ data, extra }: { data: PublicData; extra?: ReactNode }) {
   ]
 
   return (
-    <div className="min-h-svh">
-      <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-5 sm:px-6">
-        <a href="#" className="flex items-center gap-2.5 font-display text-lg font-bold">
-          <span aria-hidden className="flex gap-0.5">
-            {(candidates ?? CANDIDATES).map((c) => (
-              <span key={c.id} className="h-5 w-1.5 rounded-full" style={{ backgroundColor: c.accent_color }} />
-            ))}
-          </span>
-          {ELECTION.title}
-        </a>
+    <div className="circus relative min-h-svh overflow-x-clip">
+      <CurtainIntro />
+      <Valance />
+
+      {/* Side drapes framing the stage (desktop). */}
+      <img
+        src={theme('drape-left')}
+        alt=""
+        aria-hidden
+        className="pointer-events-none absolute top-0 left-0 z-10 hidden h-[900px] lg:block"
+      />
+      <img
+        src={theme('drape-right')}
+        alt=""
+        aria-hidden
+        className="pointer-events-none absolute top-0 right-0 z-10 hidden h-[900px] lg:block"
+      />
+
+      {/* Centered between the corner swags; the hero marquee carries the name. */}
+      <header className="relative z-30 flex justify-center px-4 pt-16 pb-2 sm:pt-24">
         <nav aria-label="Bagian halaman" className="hidden sm:block">
-          <ul className="flex gap-6 text-sm font-medium text-muted">
+          <ul className="font-sub flex gap-6 rounded-full bg-[#0f1872]/70 px-6 py-2 text-base text-muted ring-1 ring-[#e9b949]/50 backdrop-blur-sm">
             {nav.map((item) => (
               <li key={item.href}>
                 <a href={item.href} className="hover:text-ink">
@@ -76,7 +88,7 @@ function PublicView({ data, extra }: { data: PublicData; extra?: ReactNode }) {
         </nav>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 sm:px-6">
+      <main className="relative z-0 mx-auto max-w-6xl px-4 sm:px-6">
         <Hero status={status} candidates={candidates ?? CANDIDATES} totalDpt={turnout?.total_dpt ?? null} />
 
         {turnout && candidates ? (
@@ -115,9 +127,14 @@ function PublicView({ data, extra }: { data: PublicData; extra?: ReactNode }) {
         )}
       </main>
 
-      <footer className="mt-8 border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-8 text-sm text-muted sm:px-6">
-          <p>{ELECTION.name} · Pemungutan suara elektronik.</p>
+      <div className="mt-8">
+        <StageFloor />
+      </div>
+      <footer className="bg-[#2a0f2e]">
+        <div className="font-sub mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-8 text-sm text-muted sm:px-6">
+          <p>
+            {ELECTION.name} · {ELECTION.motto}
+          </p>
           <Link to="/login" className="font-medium hover:text-ink">
             Masuk staf
           </Link>

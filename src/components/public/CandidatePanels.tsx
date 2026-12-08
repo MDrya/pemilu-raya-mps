@@ -5,6 +5,7 @@ import type { Candidate } from '../../lib/types'
 import { DESKTOP_QUERY, useMediaQuery } from '../../lib/useMediaQuery'
 import { ArrowRightIcon, ChevronDownIcon, CloseIcon } from '../icons'
 import { OptionMark, PairAvatars, PairNames, VisiMisi } from './CandidateDetails'
+import { theme } from '../circus/theme'
 import SectionHeading from './SectionHeading'
 
 type PanelMode = 'equal' | 'expanded' | 'strip'
@@ -22,17 +23,29 @@ const fade = {
   exit: { opacity: 0, transition: { duration: 0.12 } },
 }
 
-// Decorative abstract shape standing in for a photo.
-function PanelShape() {
+// Emblem standing in for a photo: the magic hat for a candidate, the empty
+// pedestal for kotak kosong, with a slowly turning gold sunburst behind it.
+function PanelEmblem({ candidate, mode }: { candidate: Candidate; mode: PanelMode }) {
+  if (mode === 'strip') return null
+  const expanded = mode === 'expanded'
   return (
-    <svg
+    <div
       aria-hidden
-      viewBox="0 0 200 200"
-      className="pointer-events-none absolute -right-16 -bottom-16 size-80 text-white/[0.07]"
+      className={`pointer-events-none absolute ${expanded ? 'right-10 bottom-8 w-60 opacity-40' : 'top-8 right-6 w-36'}`}
     >
-      <circle cx="100" cy="100" r="96" fill="none" stroke="currentColor" strokeWidth="2" />
-      <circle cx="100" cy="100" r="64" fill="currentColor" />
-    </svg>
+      <img
+        src={theme('sunburst-gold')}
+        alt=""
+        className="absolute top-1/2 left-1/2 w-[150%] max-w-none -translate-x-1/2 -translate-y-1/2 opacity-35"
+        style={{ animation: 'circus-spin 40s linear infinite' }}
+      />
+      <img
+        src={theme(isKotakKosong(candidate) ? 'pedestal' : 'hat')}
+        alt=""
+        className="relative drop-shadow-[0_10px_14px_rgb(0_0_0/0.4)]"
+        style={{ animation: 'circus-bob 4s ease-in-out infinite' }}
+      />
+    </div>
   )
 }
 
@@ -64,7 +77,7 @@ function DesktopPanel({
       animate={{ flexGrow: mode === 'strip' ? 0 : 1 }}
       transition={{ duration: 0.6, ease }}
     >
-      <PanelShape />
+      <PanelEmblem candidate={candidate} mode={mode} />
 
       <AnimatePresence initial={false}>
         {mode === 'equal' && (
@@ -195,6 +208,12 @@ function MobileAccordion({ candidates }: { candidates: Candidate[] }) {
                 className="flex min-h-24 w-full items-center gap-4 p-5 text-left focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-white"
               >
                 <OptionMark candidate={c} className="text-5xl" />
+                <img
+                  src={theme(isKotakKosong(c) ? 'pedestal' : 'hat')}
+                  alt=""
+                  aria-hidden
+                  className="w-12 drop-shadow-[0_4px_6px_rgb(0_0_0/0.35)]"
+                />
                 <span className="min-w-0 flex-1">
                   <span className="block font-display text-lg leading-tight font-bold">{c.ketua_nama}</span>
                   {c.wakil_nama && <span className="block text-white/80">&amp; {c.wakil_nama}</span>}

@@ -11,6 +11,9 @@ export const ELECTION = {
   /** Line above the hero heading. */
   school: 'Ikatan Mahasiswa Desain Interior · ITB',
   tagline: 'Pemilihan Ketua Himpunan IMDI ITB.',
+  /** Theme lines from the PEMIRA graphics. */
+  theme: 'The Greatest Ringmaster',
+  motto: 'Rewrite an IMDIllion Dreams',
   /** Shown above the timeline. */
   period: 'November – Desember 2026',
   boothCount: 3,
@@ -45,8 +48,8 @@ export const TIMELINE: TimelineStage[] = [
   { title: 'Sosialisasi', date: '14 November 2026', start: '2026-11-14' },
   { title: 'Open Berkas', date: '20–24 November 2026', start: '2026-11-20' },
   { title: 'FPT Cakahim', date: '27 November 2026', start: '2026-11-27' },
-  { title: 'Hearing & Pemungutan Suara', date: '4 Desember 2026', start: '2026-12-04' },
-  { title: 'Pengumuman Hasil', date: '4 Desember 2026', start: '2026-12-04' },
+  { title: 'Hearing & Pemungutan Suara', date: '11 Desember 2026', start: '2026-12-11' },
+  { title: 'Pengumuman Hasil', date: '11 Desember 2026', start: '2026-12-11' },
 ]
 
 /** Index of the voting stage in TIMELINE. */
@@ -86,7 +89,7 @@ export const CANDIDATES: Candidate[] = [
       'Memperkuat komunikasi antara anggota, Badan Pengurus, dan program studi.',
       'Mendorong budaya berkarya, berkolaborasi, dan berprestasi di Desain Interior ITB.',
     ],
-    accent_color: '#1f6f5c',
+    accent_color: '#b8125f', // circus magenta
     photo_url: null,
   },
   {
@@ -97,7 +100,7 @@ export const CANDIDATES: Candidate[] = [
     wakil_nama: null,
     visi: 'Pilih kotak kosong jika Anda tidak menyetujui calon tunggal. Calon tunggal hanya terpilih jika memperoleh lebih dari 50% suara; jika tidak, calon dinyatakan tidak terpilih.',
     misi: [],
-    accent_color: '#4b5160',
+    accent_color: '#2337b3', // circus royal blue
     photo_url: null,
   },
 ]

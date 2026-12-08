@@ -31,11 +31,11 @@ values
      'Memperkuat komunikasi antara anggota, Badan Pengurus, dan program studi.',
      'Mendorong budaya berkarya, berkolaborasi, dan berprestasi di Desain Interior ITB.'
    ],
-   '#1f6f5c'),
+   '#b8125f'),
   ('kotak_kosong', 2, 'Kotak Kosong', null,
    'Pilih kotak kosong jika Anda tidak menyetujui calon tunggal. Calon tunggal hanya terpilih jika memperoleh lebih dari 50% suara; jika tidak, calon dinyatakan tidak terpilih.',
    '{}'::text[],
-   '#4b5160');
+   '#2337b3');
 
 insert into public.tally (candidate_id)
 select id from public.candidates;
