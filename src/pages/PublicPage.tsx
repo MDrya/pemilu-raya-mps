@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { CurtainIntro, StageFloor, Valance } from '../components/circus/Circus'
+import { CurtainIntro, Sparkles, StageFloor, Valance } from '../components/circus/Circus'
 import { theme } from '../components/circus/theme'
 import CandidatePanels from '../components/public/CandidatePanels'
 import Hero from '../components/public/Hero'
@@ -15,6 +15,21 @@ import { isSupabaseConfigured } from '../lib/supabase'
 import type { PublicData } from '../lib/types'
 import MockControls from '../mocks/MockControls'
 import { useMockPublicData } from '../mocks/useMockPublicData'
+
+// Twinkling stars scattered down the whole page, mostly along the sides and in
+// the gaps between sections. Deterministic, so they don't jump between renders.
+const PAGE_SPARKLES = Array.from({ length: 34 }, (_, i) => {
+  const r = (n: number) => ((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1
+  const side = i % 3 // 0 = left edge, 1 = right edge, 2 = anywhere
+  const left = side === 0 ? 1 + r(1) * 11 : side === 1 ? 86 + r(1) * 11 : 14 + r(1) * 72
+  return {
+    top: `${12 + (i / 34) * 84 + r(2) * 2}%`,
+    left: `${left}%`,
+    size: 14 + Math.round(r(3) * (side === 2 ? 18 : 30)),
+    delay: Math.round(r(4) * 30) / 10,
+    variant: (r(5) > 0.5 ? 'a' : 'b') as 'a' | 'b',
+  }
+})
 
 const scrollToResults = () =>
   document.getElementById('hasil')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -58,6 +73,7 @@ function PublicView({ data, extra }: { data: PublicData; extra?: ReactNode }) {
     <div className="circus relative min-h-svh overflow-x-clip">
       <CurtainIntro />
       <Valance />
+      <Sparkles spots={PAGE_SPARKLES} />
 
       {/* Side drapes framing the stage (desktop). */}
       <img
@@ -88,7 +104,8 @@ function PublicView({ data, extra }: { data: PublicData; extra?: ReactNode }) {
         </nav>
       </header>
 
-      <main className="relative z-0 mx-auto max-w-6xl px-4 sm:px-6">
+      {/* Above the curtain (z-20), so no content is ever hidden behind it. */}
+      <main className="relative z-30 mx-auto max-w-6xl px-4 sm:px-6">
         <Hero status={status} candidates={candidates ?? CANDIDATES} totalDpt={turnout?.total_dpt ?? null} />
 
         {turnout && candidates ? (

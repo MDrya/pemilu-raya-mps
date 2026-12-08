@@ -14,21 +14,23 @@ export default function SectionHeading({
   aside?: ReactNode
 }) {
   return (
-    <div className="mb-8 flex flex-col items-center text-center sm:mb-10">
-      <p className="font-sub mb-1 text-sm tracking-[0.25em] text-[#f6d778] uppercase">{eyebrow}</p>
-      {/* The ribbon stretches to fit the title; its band sits slightly above center. */}
-      <div
-        className="inline-flex max-w-full min-w-72 items-center justify-center bg-[length:100%_100%] bg-no-repeat px-16 pt-4 pb-8 sm:min-w-96 sm:px-24 sm:pt-5 sm:pb-10"
-        style={{ backgroundImage: `url(${theme('ribbon')})` }}
+    <div className="relative mb-8 flex flex-col items-center text-center sm:mb-10">
+      {/* A faint golden sunburst turning behind the ribbon. */}
+      <img
+        src={theme('sunburst-gold')}
+        alt=""
+        aria-hidden
+        className="pointer-events-none absolute top-1/2 left-1/2 w-56 max-w-none -translate-x-1/2 -translate-y-[58%] opacity-25 sm:w-72"
+        style={{ animation: 'circus-spin 60s linear infinite' }}
+      />
+      <p className="font-sub relative mb-1 text-sm tracking-[0.25em] text-[#f6d778] uppercase">{eyebrow}</p>
+      <h2
+        id={id}
+        className="circus-ribbon font-display relative text-lg text-[#fff4dc] drop-shadow-[0_1px_1px_rgb(0_0_0/0.35)] sm:text-[1.35rem]"
       >
-        <h2
-          id={id}
-          className="font-display text-2xl leading-tight text-[#fff4dc] drop-shadow-[0_2px_2px_rgb(0_0_0/0.35)] sm:text-3xl"
-        >
-          {title}
-        </h2>
-      </div>
-      {aside && <div className="mt-3">{aside}</div>}
+        {title}
+      </h2>
+      {aside && <div className="relative mt-3">{aside}</div>}
     </div>
   )
 }

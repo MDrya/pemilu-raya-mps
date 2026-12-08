@@ -35,7 +35,7 @@ export default function Hero({
   ]
 
   return (
-    <section aria-labelledby="hero-title" className="relative pt-16 pb-12 text-center sm:pt-24 sm:pb-16">
+    <section aria-labelledby="hero-title" className="relative pt-28 pb-12 text-center sm:pt-36 sm:pb-16 2xl:pt-44">
       {/* Spotlight sweeping across the stage. */}
       <div
         aria-hidden
@@ -67,11 +67,8 @@ export default function Hero({
         </div>
 
         {/* Motto on the pink ribbon. */}
-        <div
-          className="relative -mt-3 inline-flex max-w-full items-center justify-center bg-[length:100%_100%] bg-no-repeat px-16 pt-4 pb-8 sm:px-24 sm:pt-5 sm:pb-9"
-          style={{ backgroundImage: `url(${theme('ribbon')})` }}
-        >
-          <p className="font-display text-base leading-tight text-[#fff4dc] drop-shadow-[0_2px_2px_rgb(0_0_0/0.35)] sm:text-2xl">
+        <div className="relative -mt-3">
+          <p className="circus-ribbon font-display text-base text-[#fff4dc] drop-shadow-[0_1px_1px_rgb(0_0_0/0.35)] sm:text-[1.35rem]">
             {ELECTION.motto}
           </p>
         </div>

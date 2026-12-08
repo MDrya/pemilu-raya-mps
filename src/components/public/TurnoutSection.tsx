@@ -43,39 +43,38 @@ export default function TurnoutSection({ turnout, live }: { turnout: PublicTurno
         aside={status === 'dibuka' && <LiveIndicator live={live} />}
       />
 
-      <div className="circus-marquee circus-light px-4 py-4 sm:px-8 sm:py-6">
-        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
-          <p aria-live="polite" className="max-w-xl">
-            <AnimatedNumber
-              value={voted_count}
-              format={formatInt}
-              className="block font-display text-7xl leading-none text-[#b8125f] tabular-nums sm:text-9xl"
-            />
-            <span className="mt-3 block text-lg text-muted sm:text-xl">
-              dari <strong className="font-semibold text-ink">{formatInt(total_dpt)} pemilih</strong>{' '}
-              telah menggunakan hak suaranya
-            </span>
-          </p>
-          <p className="font-display text-5xl text-[#2337b3] tabular-nums sm:text-6xl">
-            <AnimatedNumber value={percentage} format={formatPercent} />
-            <span className="text-muted">%</span>
-          </p>
-        </div>
-
-        <div
-          role="progressbar"
-          aria-label="Persentase partisipasi pemilih"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(percentage)}
-          className="mt-8 h-6 overflow-hidden rounded-full bg-[#fff8e8] ring-2 ring-[#e9b949]"
-        >
-          <motion.div
-            className="circus-stripes h-full rounded-full"
-            initial={{ width: 0 }}
-            animate={{ width: `${percentage}%` }}
-            transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+      {/* Centered sign: label, the count, the striped bar with its percentage, the note. */}
+      <div className="circus-marquee circus-light mx-auto max-w-3xl px-6 py-8 text-center sm:px-14 sm:py-12">
+        <p className="font-sub text-xs tracking-[0.3em] text-muted uppercase sm:text-sm">Suara masuk</p>
+        <p aria-live="polite" className="mt-2 flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1">
+          <AnimatedNumber
+            value={voted_count}
+            format={formatInt}
+            className="font-display text-7xl leading-none text-[#b8125f] tabular-nums sm:text-8xl"
           />
+          <span className="font-display text-2xl text-muted sm:text-3xl">/ {formatInt(total_dpt)}</span>
+        </p>
+        <p className="mt-2 text-base text-muted sm:text-lg">pemilih telah menggunakan hak suaranya</p>
+
+        <div className="mt-7 flex items-center gap-3 sm:gap-4">
+          <div
+            role="progressbar"
+            aria-label="Persentase partisipasi pemilih"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(percentage)}
+            className="h-6 flex-1 overflow-hidden rounded-full bg-[#fff8e8] ring-2 ring-[#e9b949]"
+          >
+            <motion.div
+              className="circus-stripes h-full rounded-full"
+              initial={{ width: 0 }}
+              animate={{ width: `${percentage}%` }}
+              transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+            />
+          </div>
+          <p className="font-display min-w-[4.5ch] text-right text-3xl text-[#2337b3] tabular-nums sm:text-4xl">
+            <AnimatedNumber value={percentage} format={formatPercent} />%
+          </p>
         </div>
 
         <p className="mt-6 text-sm text-muted sm:text-base">{NOTE[status]}</p>

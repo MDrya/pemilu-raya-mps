@@ -67,16 +67,20 @@ export function CurtainIntro() {
   )
 }
 
-/** Top-of-page valance with corner swags. */
+/**
+ * The curtain across the top of the page: the full top of the curtain artwork
+ * in one piece (band, center arch and both swags), with the scalloped valance
+ * in front. 900–1600px wide and centered: narrow screens show the arch, and on
+ * wide screens the side drapes fill the edges.
+ */
 export function Valance() {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-20">
+    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-20 flex justify-center overflow-hidden">
+      <img src={theme('curtain-top')} alt="" className="circus-curtain-top w-full max-w-[1600px] min-w-[900px]" />
       <div
-        className="h-14 w-full sm:h-20"
+        className="absolute inset-x-0 top-0 h-12 sm:h-16"
         style={{ backgroundImage: `url(${theme('valance')})`, backgroundSize: 'auto 100%', backgroundRepeat: 'repeat-x' }}
       />
-      <img src={theme('swag-left')} alt="" className="absolute top-0 left-0 w-[34vw] max-w-[440px] min-w-[150px]" />
-      <img src={theme('swag-right')} alt="" className="absolute top-0 right-0 w-[34vw] max-w-[440px] min-w-[150px]" />
     </div>
   )
 }

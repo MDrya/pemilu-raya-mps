@@ -78,12 +78,17 @@
   box-shadow: 0 0 0 3px var(--circus-gold, #e9b949), 0 18px 40px -18px rgb(0 0 0 / 0.55);
 }
 
-/* A frame of marquee bulbs around any box (9-slice of the marquee asset). */
+/* A frame of marquee bulbs around any box (9-slice of the marquee asset).
+   The frame in the 1400x436 source is ~30px top/bottom and ~64–74px at the
+   sides; slicing just outside it keeps the middle tile pure cream, and the
+   widths use one scale (0.5) so the bulbs keep their shape. */
 .circus-marquee {
   border-style: solid;
-  border-width: 22px;
-  border-image: url('/theme/marquee.webp') 34 fill / 22px round;
-  animation: circus-bulbs 1.6s ease-in-out infinite alternate;
+  border-width: 17px 40px 16px 35px;
+  border-image: url('/theme/marquee.webp') 34 80 32 70 fill / 17px 40px 16px 35px;
+  /* Bulbs repeat along the top and bottom; the sides stretch (a vertical repeat
+     drags a row of the frame into the middle). */
+  border-image-repeat: round stretch;
 }
 
 .font-sub {
@@ -105,10 +110,6 @@
   animation: circus-stripes 1.2s linear infinite;
 }
 
-@keyframes circus-bulbs {
-  from { filter: brightness(1) saturate(1); }
-  to { filter: brightness(1.12) saturate(1.15); }
-}
 @keyframes circus-stripes {
   to { background-position: 40px 0; }
 }
@@ -159,4 +160,33 @@
   --color-line: #ead9b8;
   --color-paper: #fbecd0;
   color: var(--color-ink);
+}
+
+/* The pink ribbon, sized to its text: the two tails keep their shape (left and
+   right 330px of the 1100x340 source), only the front band stretches. The band
+   fills the top ~60% of the ribbon, so the text sits in that part. */
+.circus-ribbon {
+  --h: 62px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--h);
+  padding-bottom: calc(var(--h) * 0.38);
+  border-style: solid;
+  border-width: 0 calc(var(--h) * 0.97);
+  border-image: url('/theme/ribbon.webp') 0 330 fill / 0 calc(var(--h) * 0.97) stretch;
+  white-space: nowrap;
+}
+@media (min-width: 40rem) {
+  .circus-ribbon {
+    --h: 78px;
+  }
+}
+
+/* On screens wider than the 1600px curtain top, fade its side edges into the
+   drapes so there is no straight seam. */
+@media (min-width: 1600px) {
+  .circus-curtain-top {
+    mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%);
+  }
 }
