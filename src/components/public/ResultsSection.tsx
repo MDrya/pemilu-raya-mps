@@ -5,7 +5,7 @@ import { formatInt, formatPercent } from '../../lib/format'
 import type { Candidate, PublicResult, PublicTurnout } from '../../lib/types'
 import { EmptyBoxIcon } from '../icons'
 import { OptionMark } from './CandidateDetails'
-import { Sparkles } from '../circus/Circus'
+import { Confetti, Sparkles } from '../circus/Circus'
 import { theme } from '../circus/theme'
 import SectionHeading from './SectionHeading'
 
@@ -226,6 +226,7 @@ function Outcome({ outcome, threshold }: { outcome: OutcomeResult; threshold: bo
         backgroundBlendMode: 'normal, soft-light',
       }}
     >
+      <Confetti count={120} />
       <PedestalStage emblem="hat" />
       <div className="relative">
         <p className="font-sub flex items-center justify-center gap-2 text-sm tracking-widest text-[#f6d778] uppercase sm:justify-start">

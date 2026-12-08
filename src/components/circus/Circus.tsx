@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { theme } from './theme'
+import { CURTAIN_KEY, theme } from './theme'
 
 // Decorative pieces for the "Greatest Ringmaster" theme. Images live in public/theme.
 
-const CURTAIN_KEY = 'pemira-curtain-opened'
 
-/** Red curtains that slide open over the page, once per browser session. Click to skip. */
+/** Red curtains that slide open over the page (with a shower of confetti), once per browser session. Click to skip. */
 export function CurtainIntro() {
   const [phase, setPhase] = useState<'closed' | 'opening' | 'gone'>(() => {
     try {
@@ -21,6 +20,10 @@ export function CurtainIntro() {
     return () => clearTimeout(open)
   }, [phase])
 
+  // Confetti once the curtain starts opening (only when it actually played).
+  const [played] = useState(phase === 'closed')
+  const confetti = played && phase !== 'closed'
+
   useEffect(() => {
     if (phase !== 'opening') return
     try {
@@ -32,7 +35,6 @@ export function CurtainIntro() {
     return () => clearTimeout(done)
   }, [phase])
 
-  if (phase === 'gone') return null
   const panel: CSSProperties = {
     backgroundImage: `url(${theme('curtain-fabric')})`,
     backgroundSize: 'auto 100%',
@@ -42,29 +44,122 @@ export function CurtainIntro() {
   }
 
   return (
-    <div
-      aria-hidden
-      onClick={() => setPhase('opening')}
-      className="fixed inset-0 z-[60] flex cursor-pointer overflow-hidden"
-    >
-      <div
-        className="h-full w-1/2 shadow-[inset_-30px_0_40px_rgb(0_0_0/0.45)]"
-        style={{ ...panel, animationName: phase === 'opening' ? 'circus-curtain-left' : 'none' }}
-      />
-      <div
-        className="h-full w-1/2 shadow-[inset_30px_0_40px_rgb(0_0_0/0.45)]"
-        style={{ ...panel, backgroundPosition: 'right', animationName: phase === 'opening' ? 'circus-curtain-right' : 'none' }}
-      />
-      <div
-        className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 text-center transition-opacity duration-500"
-        style={{ opacity: phase === 'opening' ? 0 : 1 }}
-      >
-        <p className="font-sub text-lg tracking-[0.3em] text-[#f6d778] uppercase">Pemira IMDI-ITB 2027</p>
-        <p className="gold-text px-6 font-[Sandana] text-5xl sm:text-7xl">The Greatest Ringmaster</p>
-        <p className="font-sub mt-4 text-sm text-[#fff4dc]/80">Ketuk untuk membuka tirai</p>
-      </div>
+    <>
+      {confetti && <Confetti />}
+      {phase !== 'gone' && (
+        <div
+          aria-hidden
+          onClick={() => setPhase('opening')}
+          className="fixed inset-0 z-[60] flex cursor-pointer overflow-hidden"
+        >
+          <div
+            className="h-full w-1/2 shadow-[inset_-30px_0_40px_rgb(0_0_0/0.45)]"
+            style={{ ...panel, animationName: phase === 'opening' ? 'circus-curtain-left' : 'none' }}
+          />
+          <div
+            className="h-full w-1/2 shadow-[inset_30px_0_40px_rgb(0_0_0/0.45)]"
+            style={{ ...panel, backgroundPosition: 'right', animationName: phase === 'opening' ? 'circus-curtain-right' : 'none' }}
+          />
+          <div
+            className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 text-center transition-opacity duration-500"
+            style={{ opacity: phase === 'opening' ? 0 : 1 }}
+          >
+            <p className="font-sub text-lg tracking-[0.3em] text-[#f6d778] uppercase">Pemira IMDI-ITB 2027</p>
+            <p className="gold-text px-6 font-[Sandana] text-5xl sm:text-7xl">The Greatest Ringmaster</p>
+            <p className="font-sub mt-4 text-sm text-[#fff4dc]/80">Ketuk untuk membuka tirai</p>
+          </div>
+        </div>
+      )}
+    </>
+  )
+}
+
+const CONFETTI_COLORS = ['#b8125f', '#e9b949', '#fff4dc', '#2337b3', '#f6b8d2', '#f6d778', '#e23b7a']
+
+/** A one-off shower of confetti and stars over the whole screen. */
+export function Confetti({ count = 90 }: { count?: number }) {
+  const [pieces] = useState(() =>
+    Array.from({ length: count }, (_, i) => {
+      const star = i % 9 === 0
+      const round = !star && i % 4 === 0
+      return {
+        left: Math.random() * 100,
+        w: star ? 18 + Math.random() * 14 : 7 + Math.random() * 7,
+        h: star ? 0 : round ? 0 : 12 + Math.random() * 10,
+        star,
+        round,
+        color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+        delay: Math.random() * 1.4,
+        duration: 2.6 + Math.random() * 2.2,
+        drift: Math.random() * 240 - 120,
+        spin: Math.random() * 1080 - 540,
+      }
+    }),
+  )
+  const [done, setDone] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => setDone(true), 5600)
+    return () => clearTimeout(t)
+  }, [])
+  if (done) return null
+
+  return (
+    <div aria-hidden className="pointer-events-none fixed inset-0 z-[65] overflow-hidden">
+      {pieces.map((p, i) => {
+        const style = {
+          left: `${p.left}%`,
+          width: p.w,
+          height: p.star ? undefined : p.round ? p.w : p.h,
+          backgroundColor: p.star ? undefined : p.color,
+          '--drift': `${p.drift}px`,
+          '--spin': `${p.spin}deg`,
+          animation: `circus-confetti ${p.duration}s cubic-bezier(0.3, 0.5, 0.6, 1) ${p.delay}s both`,
+        } as CSSProperties
+        return p.star ? (
+          <img key={i} src={theme(i % 2 ? 'sparkle-a' : 'sparkle-b')} alt="" className="absolute -top-10" style={style} />
+        ) : (
+          <span key={i} className={`absolute -top-6 ${p.round ? 'rounded-full' : 'rounded-[2px]'}`} style={style} />
+        )
+      })}
     </div>
   )
+}
+
+/** Little gold sparkles that trail the mouse pointer (mouse/trackpad only). */
+export function SparkleTrail() {
+  const layer = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!window.matchMedia('(pointer: fine)').matches) return
+    const sources = [theme('sparkle-a'), theme('sparkle-b')]
+    let last = 0
+    let lastX = 0
+    let lastY = 0
+    let n = 0
+
+    function move(e: PointerEvent) {
+      const el = layer.current
+      const now = performance.now()
+      if (!el || now - last < 40 || Math.hypot(e.clientX - lastX, e.clientY - lastY) < 22) return
+      if (el.childElementCount > 28) return
+      last = now
+      lastX = e.clientX
+      lastY = e.clientY
+      const size = 10 + Math.random() * 14
+      const img = document.createElement('img')
+      img.src = sources[n++ % 2]
+      img.alt = ''
+      img.className = 'circus-trail'
+      img.style.cssText = `left:${e.clientX - size / 2}px;top:${e.clientY - size / 2}px;width:${size}px;--dx:${Math.round(Math.random() * 36 - 18)}px`
+      img.addEventListener('animationend', () => img.remove())
+      el.appendChild(img)
+    }
+
+    window.addEventListener('pointermove', move, { passive: true })
+    return () => window.removeEventListener('pointermove', move)
+  }, [])
+
+  return <div ref={layer} aria-hidden className="pointer-events-none fixed inset-0 z-[70] overflow-hidden" />
 }
 
 /**

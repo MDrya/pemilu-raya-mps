@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { CurtainIntro, Sparkles, StageFloor, Valance } from '../components/circus/Circus'
+import { CurtainIntro, SparkleTrail, Sparkles, StageFloor, Valance } from '../components/circus/Circus'
 import { theme } from '../components/circus/theme'
 import CandidatePanels from '../components/public/CandidatePanels'
 import Hero from '../components/public/Hero'
@@ -72,6 +72,7 @@ function PublicView({ data, extra }: { data: PublicData; extra?: ReactNode }) {
   return (
     <div className="circus relative min-h-svh overflow-x-clip">
       <CurtainIntro />
+      <SparkleTrail />
       <Valance />
       <Sparkles spots={PAGE_SPARKLES} />
 

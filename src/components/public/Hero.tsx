@@ -1,10 +1,11 @@
 import { motion } from 'motion/react'
+import { useState, type CSSProperties } from 'react'
 import { ELECTION } from '../../config/election'
 import { hasKotakKosong, isKotakKosong } from '../../lib/candidates'
 import { formatInt } from '../../lib/format'
 import type { Candidate, ElectionStatus } from '../../lib/types'
 import { MagicHat, Sparkles } from '../circus/Circus'
-import { theme } from '../circus/theme'
+import { curtainWillPlay, theme } from '../circus/theme'
 import StatusBadge from '../StatusBadge'
 
 const SPARKLES = [
@@ -16,6 +17,12 @@ const SPARKLES = [
   { top: '8%', left: '60%', size: 22, delay: 2, variant: 'b' as const },
 ]
 
+// The title split into words of letters, each letter numbered for its drop delay.
+const TITLE_WORDS = ELECTION.title.split(' ').reduce<{ ch: string; i: number }[][]>((words, word) => {
+  const start = words.flat().length
+  return [...words, [...word].map((ch, j) => ({ ch, i: start + j }))]
+}, [])
+
 export default function Hero({
   status,
   candidates,
@@ -26,6 +33,9 @@ export default function Hero({
   candidates: Candidate[]
   totalDpt: number | null
 }) {
+  // The show starts after the curtain opens (if it plays on this load).
+  const [intro] = useState(() => (curtainWillPlay() ? 2.1 : 0.3))
+
   const facts = [
     hasKotakKosong(candidates)
       ? { value: candidates.filter((c) => !isKotakKosong(c)).length, label: 'Calon Tunggal' }
@@ -36,13 +46,21 @@ export default function Hero({
 
   return (
     <section aria-labelledby="hero-title" className="circus-hero relative pb-12 text-center sm:pb-16">
-      {/* Spotlight sweeping across the stage. */}
+      {/* Two spotlights sweeping across the stage, crossing each other. */}
       <div
         aria-hidden
         className="pointer-events-none absolute -top-10 left-1/2 h-[520px] w-[620px] -translate-x-1/2 opacity-50 mix-blend-screen"
         style={{
           background: 'radial-gradient(ellipse at 50% 0%, rgb(255 244 220 / 0.55), transparent 65%)',
           animation: 'circus-spotlight 9s ease-in-out infinite',
+        }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -top-10 left-1/2 h-[480px] w-[520px] -translate-x-1/2 opacity-45 mix-blend-screen"
+        style={{
+          background: 'radial-gradient(ellipse at 50% 0%, rgb(246 150 200 / 0.5), transparent 65%)',
+          animation: 'circus-spotlight 7s ease-in-out -3s infinite reverse',
         }}
       />
       <Sparkles spots={SPARKLES} />
@@ -56,14 +74,31 @@ export default function Hero({
         <p className="font-sub text-sm tracking-[0.28em] text-[#f6d778] uppercase sm:text-base">{ELECTION.school}</p>
         <p className="font-sub mt-2 text-base tracking-[0.2em] uppercase opacity-90 sm:text-lg">{ELECTION.theme}</p>
 
-        {/* Title on a marquee of bulbs. */}
+        {/* Title on a marquee of chasing bulbs; the letters tumble in, then a glint slides across. */}
         <div className="circus-marquee mx-auto mt-6 max-w-3xl px-4 py-5 sm:px-10 sm:py-8">
           <h1
             id="hero-title"
+            aria-label={ELECTION.title}
             className="font-display text-5xl leading-none text-balance text-[#b8125f] drop-shadow-[0_2px_0_rgb(154_106_18/0.6)] sm:text-7xl lg:text-8xl"
           >
-            {ELECTION.title}
+            {TITLE_WORDS.map((word, w) => (
+              <span key={w}>
+                {w > 0 && ' '}
+                <span aria-hidden className="inline-block whitespace-nowrap">
+                  {word.map(({ ch, i }) => (
+                    <span
+                      key={i}
+                      className="circus-drop inline-block"
+                      style={{ animationDelay: `${intro + i * 0.07}s`, '--r': `${(i % 2 ? 1 : -1) * (10 + ((i * 7) % 16))}deg` } as CSSProperties}
+                    >
+                      {ch}
+                    </span>
+                  ))}
+                </span>
+              </span>
+            ))}
           </h1>
+          <span aria-hidden className="circus-glint" style={{ animationDelay: `${intro + 1.6}s` }} />
         </div>
 
         {/* Motto on the pink ribbon. */}
@@ -110,8 +145,8 @@ export default function Hero({
         {facts.map((fact, i) => (
           <div
             key={fact.label}
-            className="circus-card rounded-2xl px-2 py-4 sm:px-4"
-            style={{ transform: `rotate(${(i - 1) * 2}deg)` }}
+            className="circus-card circus-flip rounded-2xl px-2 py-4 sm:px-4"
+            style={{ '--tilt': `${(i - 1) * 2}deg`, animationDelay: `${intro + 1.1 + i * 0.18}s` } as CSSProperties}
           >
             <dt className="font-sub text-[11px] tracking-wider text-muted uppercase sm:text-sm">{fact.label}</dt>
             <dd className="font-display mt-1 text-3xl text-[#b8125f] tabular-nums sm:text-5xl">

@@ -105,8 +105,8 @@
   pointer-events: none;
   background: radial-gradient(
       circle,
-      #fffaf2 0 calc(var(--band) * 0.17),
-      #f6b8d2 calc(var(--band) * 0.22),
+      #e9bfa6 0 calc(var(--band) * 0.17),
+      #d48aa8 calc(var(--band) * 0.22),
       rgb(184 18 95 / 0.55) calc(var(--band) * 0.27),
       transparent calc(var(--band) * 0.3)
     )
@@ -245,4 +245,122 @@
 @keyframes circus-glow {
   0%, 100% { opacity: 0.55; scale: 0.85; }
   50% { opacity: 1; scale: 1.08; }
+}
+
+/* =============================================================================
+   Showtime: the extra animation layer. Plain CSS keyframes on purpose, so they
+   play everywhere (Motion's reducedMotion="user" would mute the transforms).
+   ============================================================================= */
+
+/* Marquee chase: a brighter copy of the bulbs, shown only where a turning
+   conic sweep passes, so the light runs round the frame like a real marquee. */
+@property --chase {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+.circus-marquee::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--band));
+  padding: var(--band);
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+      circle,
+      #ffffff 0 calc(var(--band) * 0.2),
+      #fff6c4 calc(var(--band) * 0.26),
+      rgb(255 210 80 / 0.85) calc(var(--band) * 0.33),
+      rgb(255 210 80 / 0) calc(var(--band) * 0.5)
+    )
+    0 0 / var(--band) var(--band) space;
+  mask:
+    repeating-conic-gradient(from var(--chase), #000 0deg, #000 18deg, transparent 60deg 130deg, #000 180deg) intersect,
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: circus-chase 3.6s linear infinite;
+}
+@keyframes circus-chase {
+  to { --chase: 360deg; }
+}
+
+/* A glint of light sliding across the title sign every few seconds. */
+.circus-glint {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.circus-glint::before {
+  content: '';
+  position: absolute;
+  top: -30%;
+  bottom: -30%;
+  left: -45%;
+  width: 35%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.65) 50%, transparent);
+  transform: skewX(-18deg);
+  animation: circus-glint 5.5s ease-in-out infinite;
+  animation-delay: inherit;
+}
+@keyframes circus-glint {
+  0% { left: -45%; }
+  30%, 100% { left: 140%; }
+}
+
+/* Title letters tumble in one by one. */
+.circus-drop {
+  animation: circus-drop 0.9s cubic-bezier(0.25, 1.4, 0.4, 1) both;
+}
+@keyframes circus-drop {
+  0% { opacity: 0; transform: translateY(-140%) rotate(var(--r, 12deg)) scale(0.5); }
+  55% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+
+/* Tickets flip over into place (keeping their tilt). */
+.circus-flip {
+  animation: circus-flip 0.8s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+@keyframes circus-flip {
+  0% { opacity: 0; transform: perspective(600px) translateY(40px) rotate(var(--tilt, 0deg)) rotateX(-95deg); }
+  100% { opacity: 1; transform: perspective(600px) rotate(var(--tilt, 0deg)); }
+}
+
+/* Section ribbons unroll from the middle when they scroll into view. */
+.circus-unfurl {
+  clip-path: inset(-30% 50% -30% 50%);
+}
+[data-shown] .circus-unfurl {
+  animation: circus-unfurl 1s cubic-bezier(0.2, 0.9, 0.25, 1) 0.1s forwards;
+}
+@keyframes circus-unfurl {
+  to { clip-path: inset(-30% 0% -30% 0%); }
+}
+.circus-rise {
+  opacity: 0;
+}
+[data-shown] .circus-rise {
+  animation: circus-rise 0.7s cubic-bezier(0.2, 1.2, 0.4, 1) forwards;
+}
+@keyframes circus-rise {
+  from { opacity: 0; transform: translateY(14px) scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Confetti falling across the screen. */
+@keyframes circus-confetti {
+  0% { transform: translate(0, 0) rotate(0deg) rotateY(0deg); }
+  100% { transform: translate(var(--drift), 115vh) rotate(var(--spin)) rotateY(900deg); }
+}
+
+/* Sparkles left behind by the mouse pointer. */
+.circus-trail {
+  position: absolute;
+  pointer-events: none;
+  animation: circus-trail 0.9s ease-out forwards;
+}
+@keyframes circus-trail {
+  0% { opacity: 1; transform: scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: translate(var(--dx), 30px) scale(0.2) rotate(200deg); }
 }
