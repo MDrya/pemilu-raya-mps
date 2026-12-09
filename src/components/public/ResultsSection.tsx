@@ -189,7 +189,7 @@ function Outcome({ outcome, threshold, race }: { outcome: OutcomeResult; thresho
         style={{ backgroundImage: `url(${theme('bg-sunburst')})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
       >
         <PedestalStage emblem="empty" />
-        <div className="relative">
+        <div className="relative min-w-0 flex-1">
           <p className="font-sub text-sm tracking-widest text-[#f6d778] uppercase">Hasil akhir · {race.title}</p>
           <p className="gold-text mt-2 flex items-center justify-center gap-3 font-display text-5xl sm:justify-start sm:text-6xl">
             <EmptyBoxIcon className="size-[0.8em] shrink-0" />
@@ -218,7 +218,7 @@ function Outcome({ outcome, threshold, race }: { outcome: OutcomeResult; thresho
     >
       <Confetti count={120} />
       <PedestalStage emblem="hat" />
-      <div className="relative">
+      <div className="relative min-w-0 flex-1">
         <p className="font-sub flex items-center justify-center gap-2 text-sm tracking-widest text-[#f6d778] uppercase sm:justify-start">
           <img
             src={theme('bell')}
@@ -230,7 +230,8 @@ function Outcome({ outcome, threshold, race }: { outcome: OutcomeResult; thresho
           {winner.wakil_nama ? 'Pasangan calon terpilih' : `${race.title} terpilih`}
         </p>
         <div className="mt-3">
-          <p className="font-display text-3xl leading-tight text-balance sm:text-5xl">
+          {/* Scales with the screen, so a long name still fits on one line on laptops. */}
+          <p className="font-display text-[clamp(1.75rem,3.2vw,3rem)] leading-tight text-balance">
             {winner.ketua_nama}
             {winner.wakil_nama && (
               <>
