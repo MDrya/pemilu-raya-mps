@@ -44,7 +44,7 @@ export default function BoothPickerPage() {
           </li>
         ))}
       </ul>
-      <Button variant="ghost" className="text-[#fff4dc] hover:bg-white/10 hover:text-white" onClick={signOut}>
+      <Button variant="onDark" onClick={signOut}>
         Keluar
       </Button>
     </main>

@@ -10,7 +10,6 @@ import TurnoutSection from '../components/public/TurnoutSection'
 import { usePublicData } from '../components/public/usePublicData'
 import Button, { Spinner } from '../components/ui/Button'
 import { CANDIDATES, ELECTION } from '../config/election'
-import { candidatesHeading } from '../lib/candidates'
 import { isSupabaseConfigured } from '../lib/supabase'
 import type { PublicData } from '../lib/types'
 import MockControls from '../mocks/MockControls'
@@ -63,12 +62,6 @@ function PublicView({ data, extra }: { data: PublicData; extra?: ReactNode }) {
     previousStatus.current = status
   }, [status])
 
-  const nav = [
-    { href: '#linimasa', label: 'Linimasa' },
-    showResults ? { href: '#hasil', label: 'Hasil' } : { href: '#partisipasi', label: 'Partisipasi' },
-    { href: '#paslon', label: candidatesHeading(candidates ?? CANDIDATES) },
-  ]
-
   return (
     <div className="circus relative min-h-svh overflow-x-clip">
       <CurtainIntro />
@@ -91,20 +84,6 @@ function PublicView({ data, extra }: { data: PublicData; extra?: ReactNode }) {
         className="pointer-events-none absolute top-0 right-0 z-10 hidden h-[900px] lg:block"
       />
 
-      {/* Over the curtain's top band, below the valance; the hero marquee carries the name. */}
-      <header className="absolute inset-x-0 top-[clamp(26px,5vw,76px)] z-30 flex justify-center px-4">
-        <nav aria-label="Bagian halaman" className="hidden sm:block">
-          <ul className="font-sub flex gap-6 rounded-full bg-[#0f1872]/70 px-6 py-2 text-base text-muted ring-1 ring-[#e9b949]/50 backdrop-blur-sm">
-            {nav.map((item) => (
-              <li key={item.href}>
-                <a href={item.href} className="hover:text-ink">
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </header>
 
       {/* Above the curtain (z-20), so no content is ever hidden behind it. */}
       <main className="relative z-30 mx-auto max-w-6xl px-4 sm:px-6">

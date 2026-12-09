@@ -231,9 +231,8 @@ function Outcome({ outcome, threshold, race }: { outcome: OutcomeResult; thresho
           />
           {winner.wakil_nama ? 'Pasangan calon terpilih' : `${race.title} terpilih`}
         </p>
-        <div className="mt-3 flex flex-wrap items-end justify-center gap-x-6 gap-y-2 sm:justify-start">
-          <OptionMark candidate={winner} className="gold-text text-8xl leading-[0.85]" />
-          <p className="font-display text-2xl leading-tight sm:text-4xl">
+        <div className="mt-3">
+          <p className="font-display text-3xl leading-tight text-balance sm:text-5xl">
             {winner.ketua_nama}
             {winner.wakil_nama && (
               <>
