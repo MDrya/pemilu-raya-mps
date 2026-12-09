@@ -364,3 +364,9 @@
   0% { opacity: 1; transform: scale(1) rotate(0deg); }
   100% { opacity: 0; transform: translate(var(--dx), 30px) scale(0.2) rotate(200deg); }
 }
+
+/* Spotlight beams: swing between two angles around their top (the lamp). */
+@keyframes circus-beam {
+  from { transform: rotate(var(--from)); }
+  to { transform: rotate(var(--to)); }
+}

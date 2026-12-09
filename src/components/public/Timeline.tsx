@@ -34,8 +34,12 @@ function StageChair({ index, state, size }: { index: number; state: StageState; 
         style={state === 'active' ? { animation: 'circus-bob 2.8s ease-in-out infinite' } : undefined}
       />
       {state === 'done' && (
-        <span className="absolute -right-1 bottom-0 flex size-6 items-center justify-center rounded-full bg-[#e9b949] text-[#2a1238] ring-2 ring-[#fff4dc]">
-          <CheckIcon width={14} height={14} strokeWidth={3} />
+        <span
+          className={`absolute bottom-0 flex items-center justify-center rounded-full bg-[#e9b949] text-[#2a1238] ${
+            size === 'lg' ? '-right-1 size-6 ring-2 ring-[#fff4dc]' : '-right-0.5 size-4 ring-[1.5px] ring-[#fff4dc]'
+          }`}
+        >
+          <CheckIcon width={size === 'lg' ? 14 : 10} height={size === 'lg' ? 14 : 10} strokeWidth={3} />
         </span>
       )}
     </span>

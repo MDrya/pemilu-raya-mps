@@ -46,23 +46,6 @@ export default function Hero({
 
   return (
     <section aria-labelledby="hero-title" className="circus-hero relative pb-12 text-center sm:pb-16">
-      {/* Two spotlights sweeping across the stage, crossing each other. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-10 left-1/2 h-[520px] w-[620px] -translate-x-1/2 opacity-50 mix-blend-screen"
-        style={{
-          background: 'radial-gradient(ellipse at 50% 0%, rgb(255 244 220 / 0.55), transparent 65%)',
-          animation: 'circus-spotlight 9s ease-in-out infinite',
-        }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-10 left-1/2 h-[480px] w-[520px] -translate-x-1/2 opacity-45 mix-blend-screen"
-        style={{
-          background: 'radial-gradient(ellipse at 50% 0%, rgb(246 150 200 / 0.5), transparent 65%)',
-          animation: 'circus-spotlight 7s ease-in-out -3s infinite reverse',
-        }}
-      />
       <Sparkles spots={SPARKLES} />
 
       <motion.div

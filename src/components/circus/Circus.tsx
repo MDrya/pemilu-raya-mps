@@ -171,13 +171,17 @@ export function SparkleTrail() {
  */
 export function Valance() {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-20 flex justify-center overflow-hidden">
-      <img src={theme('curtain-top')} alt="" className="circus-curtain-top w-full max-w-[1600px]" />
+    <>
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-20 flex justify-center overflow-hidden">
+        <img src={theme('curtain-top')} alt="" className="circus-curtain-top w-full max-w-[1600px]" />
+      </div>
+      {/* The scallop strip sits above the spotlight beams (z-25), hiding their lamps. */}
       <div
-        className="absolute inset-x-0 top-0 h-[clamp(22px,4.5vw,64px)]"
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 z-[26] h-[clamp(22px,4.5vw,64px)]"
         style={{ backgroundImage: `url(${theme('valance')})`, backgroundSize: 'auto 100%', backgroundRepeat: 'repeat-x' }}
       />
-    </div>
+    </>
   )
 }
 
@@ -310,5 +314,43 @@ export function StageFloor() {
       className="h-24 w-full sm:h-32"
       style={{ backgroundImage: `url(${theme('stage-floor')})`, backgroundSize: 'auto 100%', backgroundRepeat: 'repeat-x', backgroundPosition: 'bottom' }}
     />
+  )
+}
+
+const BEAMS = [
+  { side: 'left-[7%]', color: '255 244 220', from: '-58deg', to: '-18deg', dur: '8s', delay: '0s' },
+  { side: 'right-[7%]', color: '255 150 205', from: '58deg', to: '18deg', dur: '9.5s', delay: '-2.5s' },
+]
+
+/**
+ * Two spotlight beams hanging from the top corners, their lamps hidden behind the
+ * scalloped strip; in front of the curtain, behind the page content.
+ */
+export function SpotlightBeams() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-[25] h-[min(140vh,1300px)] overflow-hidden">
+      {BEAMS.map((beam) => (
+        <div
+          key={beam.side}
+          className={`absolute top-[0.5vw] ${beam.side} h-full w-[300px] origin-top opacity-55 mix-blend-screen blur-[5px] sm:w-[420px] sm:opacity-100`}
+          style={
+            {
+              translate: beam.side.startsWith('left') ? '-50% 0' : '50% 0',
+              '--from': beam.from,
+              '--to': beam.to,
+              animation: `circus-beam ${beam.dur} ease-in-out ${beam.delay} infinite alternate`,
+            } as CSSProperties
+          }
+        >
+          <div
+            className="size-full"
+            style={{
+              clipPath: 'polygon(47% 0, 53% 0, 100% 100%, 0 100%)',
+              background: `linear-gradient(to bottom, rgb(${beam.color} / 0.95), rgb(${beam.color} / 0.5) 35%, rgb(${beam.color} / 0.14) 70%, transparent)`,
+            }}
+          />
+        </div>
+      ))}
+    </div>
   )
 }
