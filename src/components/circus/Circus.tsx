@@ -185,6 +185,35 @@ export function Valance() {
   )
 }
 
+/**
+ * The slowly turning gold sunburst. Position, size and opacity go in className
+ * (on a wrapper that never animates); only the inner image spins. The image's
+ * aspect ratio is fixed up front, so centering with translate(-50%) is right
+ * even before it loads (iOS Safari otherwise keeps the pre-load offset).
+ */
+export function SpinningSunburst({
+  className,
+  style,
+  seconds = 40,
+}: {
+  className: string
+  style?: CSSProperties
+  seconds?: number
+}) {
+  return (
+    <span aria-hidden className={`pointer-events-none absolute block ${className}`} style={style}>
+      <img
+        src={theme('sunburst-gold')}
+        alt=""
+        width={700}
+        height={712}
+        className="block aspect-[700/712] h-auto w-full max-w-none"
+        style={{ animation: `circus-spin ${seconds}s linear infinite` }}
+      />
+    </span>
+  )
+}
+
 /** Just the scalloped valance strip, for staff screens that need the room. */
 export function ValanceStrip({ className = '' }: { className?: string }) {
   return (

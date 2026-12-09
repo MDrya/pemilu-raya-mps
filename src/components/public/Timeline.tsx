@@ -2,6 +2,7 @@ import { motion } from 'motion/react'
 import { activeStage, ELECTION, TIMELINE } from '../../config/election'
 import type { ElectionStatus } from '../../lib/types'
 import { DESKTOP_QUERY, useMediaQuery } from '../../lib/useMediaQuery'
+import { SpinningSunburst } from '../circus/Circus'
 import { theme } from '../circus/theme'
 import { CheckIcon } from '../icons'
 import SectionHeading from './SectionHeading'
@@ -16,12 +17,10 @@ function StageChair({ index, state, size }: { index: number; state: StageState; 
   return (
     <span className={`relative flex shrink-0 items-end justify-center ${box}`}>
       {state === 'active' && (
-        <img
-          src={theme('sunburst-gold')}
-          alt=""
-          aria-hidden
-          className="absolute top-1/2 left-1/2 max-w-none -translate-x-1/2 -translate-y-1/2"
-          style={{ width: size === 'lg' ? 170 : 84, animation: 'circus-spin 18s linear infinite' }}
+        <SpinningSunburst
+          className="top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
+          style={{ width: size === 'lg' ? 170 : 84 }}
+          seconds={18}
         />
       )}
       <img

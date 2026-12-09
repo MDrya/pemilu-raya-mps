@@ -6,7 +6,7 @@ import { formatInt, formatPercent } from '../../lib/format'
 import type { Candidate, PublicResult, PublicTurnout } from '../../lib/types'
 import { EmptyBoxIcon } from '../icons'
 import { OptionMark } from './CandidateDetails'
-import { Confetti, Sparkles } from '../circus/Circus'
+import { Confetti, Sparkles, SpinningSunburst } from '../circus/Circus'
 import { theme } from '../circus/theme'
 import SectionHeading from './SectionHeading'
 
@@ -107,11 +107,9 @@ function Intro() {
 function PedestalStage({ emblem }: { emblem: 'hat' | 'empty' }) {
   return (
     <div aria-hidden className="relative mx-auto flex w-56 shrink-0 flex-col items-center sm:w-64">
-      <img
-        src={theme('sunburst-gold')}
-        alt=""
-        className="absolute top-0 left-1/2 w-[130%] max-w-none -translate-x-1/2 -translate-y-[18%] opacity-70"
-        style={{ animation: 'circus-spin 14s linear infinite' }}
+      <SpinningSunburst
+        className="top-0 left-1/2 w-[130%] -translate-x-1/2 -translate-y-[18%] opacity-70"
+        seconds={14}
       />
       <Sparkles
         spots={[

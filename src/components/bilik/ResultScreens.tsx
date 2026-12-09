@@ -38,7 +38,9 @@ export function ThanksScreen({ onDone }: { onDone: () => void }) {
         <img
           src={theme('sunburst-gold')}
           alt=""
-          className="absolute w-72 max-w-none opacity-70"
+          width={700}
+          height={712}
+          className="absolute aspect-[700/712] h-auto w-72 max-w-none opacity-70"
           style={{ animation: 'circus-spin 14s linear infinite' }}
         />
         <motion.span

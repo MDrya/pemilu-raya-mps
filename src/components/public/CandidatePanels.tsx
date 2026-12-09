@@ -5,6 +5,7 @@ import type { Candidate } from '../../lib/types'
 import { DESKTOP_QUERY, useMediaQuery } from '../../lib/useMediaQuery'
 import { ArrowRightIcon, ChevronDownIcon, CloseIcon } from '../icons'
 import { OptionMark, PairAvatars, PairNames, VisiMisi } from './CandidateDetails'
+import { SpinningSunburst } from '../circus/Circus'
 import { theme } from '../circus/theme'
 import SectionHeading from './SectionHeading'
 
@@ -33,12 +34,7 @@ function PanelEmblem({ candidate, mode }: { candidate: Candidate; mode: PanelMod
       aria-hidden
       className={`pointer-events-none absolute ${expanded ? 'right-10 bottom-8 w-60 opacity-40' : 'top-8 right-6 w-36'}`}
     >
-      <img
-        src={theme('sunburst-gold')}
-        alt=""
-        className="absolute top-1/2 left-1/2 w-[150%] max-w-none -translate-x-1/2 -translate-y-1/2 opacity-35"
-        style={{ animation: 'circus-spin 40s linear infinite' }}
-      />
+      <SpinningSunburst className="top-1/2 left-1/2 w-[150%] -translate-x-1/2 -translate-y-1/2 opacity-35" />
       <img
         src={theme(isKotakKosong(candidate) ? 'pedestal' : 'hat')}
         alt=""

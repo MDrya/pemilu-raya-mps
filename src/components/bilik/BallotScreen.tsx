@@ -4,7 +4,7 @@ import { hasKotakKosong, isKotakKosong, optionLabel, optionNames } from '../../l
 import type { CSSProperties } from 'react'
 import type { Candidate } from '../../lib/types'
 import { OptionMark } from '../public/CandidateDetails'
-import { Sparkles } from '../circus/Circus'
+import { Sparkles, SpinningSunburst } from '../circus/Circus'
 import { theme } from '../circus/theme'
 
 const SPARKLES = [
@@ -91,12 +91,7 @@ export default function BallotScreen({
               >
                 {/* The hat for a candidate, the empty pedestal for kotak kosong. */}
                 <span aria-hidden className="pointer-events-none absolute top-6 right-6 w-32 sm:w-44">
-                  <img
-                    src={theme('sunburst-gold')}
-                    alt=""
-                    className="absolute top-1/2 left-1/2 w-[150%] max-w-none -translate-x-1/2 -translate-y-1/2 opacity-40"
-                    style={{ animation: 'circus-spin 40s linear infinite' }}
-                  />
+                  <SpinningSunburst className="top-1/2 left-1/2 w-[150%] -translate-x-1/2 -translate-y-1/2 opacity-40" />
                   <img
                     src={theme(kotakKosong ? 'pedestal' : 'hat')}
                     alt=""
