@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
-import { candidatesHeading, isKotakKosong, optionLabel, optionNames } from '../../lib/candidates'
+import { candidatesHeading, groupByRace, isKotakKosong, optionLabel, optionNames } from '../../lib/candidates'
 import type { Candidate } from '../../lib/types'
 import { DESKTOP_QUERY, useMediaQuery } from '../../lib/useMediaQuery'
 import { ArrowRightIcon, ChevronDownIcon, CloseIcon } from '../icons'
@@ -192,7 +192,7 @@ function MobileAccordion({ candidates }: { candidates: Candidate[] }) {
     <ul className="grid gap-3">
       {candidates.map((c) => {
         const open = expanded === c.id
-        const panelId = `pilihan-${c.nomor_urut}-detail`
+        const panelId = `pilihan-${c.race}-${c.nomor_urut}-detail`
         return (
           <li
             key={c.id}
@@ -250,6 +250,7 @@ function MobileAccordion({ candidates }: { candidates: Candidate[] }) {
 
 export default function CandidatePanels({ candidates }: { candidates: Candidate[] }) {
   const isDesktop = useMediaQuery(DESKTOP_QUERY)
+  const races = groupByRace(candidates)
   return (
     <section aria-labelledby="paslon" className="scroll-mt-8 py-16 sm:py-20">
       <SectionHeading
@@ -264,10 +265,22 @@ export default function CandidatePanels({ candidates }: { candidates: Candidate[
       />
       {candidates.length === 0 ? (
         <p className="rounded-3xl bg-white p-8 text-center text-muted ring-1 ring-line">Belum ada calon.</p>
-      ) : isDesktop ? (
-        <DesktopPanels candidates={candidates} />
       ) : (
-        <MobileAccordion candidates={candidates} />
+        <div className="grid gap-12">
+          {/* One group per race (Ketua Himpunan, Senator), each with its own panels. */}
+          {races.map(({ race, candidates: options }) => (
+            <div key={race.id}>
+              {races.length > 1 && (
+                <h3 className="font-sub mb-5 flex items-center justify-center gap-3 text-center text-xl tracking-[0.2em] text-[#f6d778] uppercase sm:text-2xl">
+                  <img src={theme('sparkle-b')} alt="" aria-hidden className="w-6" />
+                  {race.calonTitle}
+                  <img src={theme('sparkle-b')} alt="" aria-hidden className="w-6" />
+                </h3>
+              )}
+              {isDesktop ? <DesktopPanels candidates={options} /> : <MobileAccordion candidates={options} />}
+            </div>
+          ))}
+        </div>
       )}
     </section>
   )

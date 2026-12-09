@@ -1,7 +1,7 @@
 // Single place for editable election content: name, timeline, and candidate text.
 // The database seed (supabase/seed.sql) is generated from the candidate text defined here.
 
-import type { BoothStatus, Candidate, ElectionStatus, VoterStatus } from '../lib/types'
+import type { BoothStatus, Candidate, ElectionStatus, Race, VoterStatus } from '../lib/types'
 
 export const ELECTION = {
   /** Full name, used in the document title and the database. */
@@ -10,7 +10,7 @@ export const ELECTION = {
   title: 'PEMIRA IMDI 2027',
   /** Line above the hero heading. */
   school: 'Ikatan Mahasiswa Desain Interior · ITB',
-  tagline: 'Pemilihan Ketua Himpunan IMDI ITB.',
+  tagline: 'Pemilihan Ketua Himpunan & Senator IMDI ITB.',
   /** Theme lines from the PEMIRA graphics. */
   theme: 'The Greatest Ringmaster',
   motto: 'Rewrite an IMDIllion Dreams',
@@ -48,12 +48,13 @@ export const TIMELINE: TimelineStage[] = [
   { title: 'Sosialisasi', date: '14 November 2026', start: '2026-11-14' },
   { title: 'Open Berkas', date: '20–24 November 2026', start: '2026-11-20' },
   { title: 'FPT Cakahim', date: '27 November 2026', start: '2026-11-27' },
+  { title: 'FPT Casenat', date: '30 November 2026', start: '2026-11-30' },
   { title: 'Hearing & Pemungutan Suara', date: '11 Desember 2026', start: '2026-12-11' },
   { title: 'Pengumuman Hasil', date: '11 Desember 2026', start: '2026-12-11' },
 ]
 
 /** Index of the voting stage in TIMELINE. */
-export const VOTING_STAGE = 3
+export const VOTING_STAGE = 4
 
 /**
  * Which timeline stage to highlight. While voting is open or closed the election
@@ -70,12 +71,30 @@ export function activeStage(status: ElectionStatus, today = new Date()): number 
   return active
 }
 
-// Ballot options. A single candidate (calon tunggal) runs against "kotak kosong":
-// the candidate is elected only with more than 50% of the votes.
+export interface RaceInfo {
+  id: Race
+  /** The position, e.g. "Ketua Himpunan". */
+  title: string
+  /** The candidate's title, e.g. "Calon Ketua Himpunan". */
+  calonTitle: string
+  /** The short name used by IMDI, e.g. "Cakahim". */
+  short: string
+}
+
+/** The races on the ballot, in ballot order: the booth asks for them one by one. */
+export const RACES: RaceInfo[] = [
+  { id: 'cakahim', title: 'Ketua Himpunan', calonTitle: 'Calon Ketua Himpunan', short: 'Cakahim' },
+  { id: 'casenat', title: 'Senator', calonTitle: 'Calon Senator', short: 'Casenat' },
+]
+
+// Ballot options. In each race a single candidate (calon tunggal) runs against
+// "kotak kosong": the candidate is elected only with more than 50% of the votes.
 // Ids are placeholders for mock data; the database assigns real ones.
+// The Casenat rows were added by supabase/migrations/20261209000000_casenat.sql.
 export const CANDIDATES: Candidate[] = [
   {
     id: 'calon-01',
+    race: 'cakahim',
     kind: 'calon',
     nomor_urut: 1,
     ketua_nama: 'Prins Muhammad Raynor Akbar',
@@ -94,6 +113,36 @@ export const CANDIDATES: Candidate[] = [
   },
   {
     id: 'kotak-kosong',
+    race: 'cakahim',
+    kind: 'kotak_kosong',
+    nomor_urut: 2,
+    ketua_nama: 'Kotak Kosong',
+    wakil_nama: null,
+    visi: 'Pilih kotak kosong jika Anda tidak menyetujui calon tunggal. Calon tunggal hanya terpilih jika memperoleh lebih dari 50% suara; jika tidak, calon dinyatakan tidak terpilih.',
+    misi: [],
+    accent_color: '#2337b3', // circus royal blue
+    photo_url: null,
+  },
+  {
+    id: 'casenat-01',
+    race: 'casenat',
+    kind: 'calon',
+    nomor_urut: 1,
+    ketua_nama: 'Citra Christiani Siregar',
+    wakil_nama: null,
+    // PLACEHOLDER visi & misi — replace with the candidate's own text when it's ready.
+    visi: 'Menjadi senator yang membawa suara anggota IMDI ITB ke tingkat KM ITB secara jujur dan terbuka.',
+    misi: [
+      'Menyerap aspirasi anggota IMDI secara rutin di setiap angkatan.',
+      'Menyampaikan kepentingan IMDI dalam setiap sidang Kongres KM ITB.',
+      'Melaporkan hasil kerja senator kepada anggota secara berkala dan transparan.',
+    ],
+    accent_color: '#7a1fa2', // circus purple
+    photo_url: null,
+  },
+  {
+    id: 'casenat-kotak-kosong',
+    race: 'casenat',
     kind: 'kotak_kosong',
     nomor_urut: 2,
     ketua_nama: 'Kotak Kosong',

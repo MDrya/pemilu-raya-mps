@@ -175,7 +175,7 @@ for (const table of ['tally', 'voters', 'booth_assignments', 'booths', 'staff_ro
   })
 }
 await check('anon cannot call cast_vote / demo_reset', async () => {
-  await rejects(rpc(anon, 'cast_vote', { p_booth_id: 1, p_candidate_id: crypto.randomUUID() }), 'permission denied')
+  await rejects(rpc(anon, 'cast_vote', { p_booth_id: 1, p_candidate_ids: [crypto.randomUUID()] }), 'permission denied')
   await rejects(rpc(anon, 'demo_reset'), 'permission denied')
 })
 await check('bilik cannot read voters or tally', async () => {
@@ -211,7 +211,14 @@ await check('public + booth devices subscribe to Realtime', async () => {
 })
 
 const { data: candidateRows } = await anon.from('candidates').select('*').order('nomor_urut')
-const candidates = (candidateRows ?? []) as { id: string; nomor_urut: number }[]
+const candidates = (candidateRows ?? []) as { id: string; race: string; nomor_urut: number }[]
+const races = [...new Set(candidates.map((c) => c.race))]
+/** A complete ballot: one option per race (the k-th option of each, wrapping). */
+const ballot = (k: number) =>
+  races.map((race) => {
+    const options = candidates.filter((c) => c.race === race)
+    return options[k % options.length].id
+  })
 const { data: voterRows } = await panitia.from('voters').select('id').eq('status', 'belum').order('nim').limit(5)
 const [v0, v1, v2, v3] = ((voterRows ?? []) as { id: string }[]).map((v) => v.id)
 
@@ -221,7 +228,7 @@ await check('panitia opens voting; public page is told live', async () => {
   return await waitFor(() => publicEvents.some((e) => e.row.status === 'dibuka'), 'public status event')
 })
 await check('#3 locked booth cannot vote (direct call)', () =>
-  rejects(rpc(bilik, 'cast_vote', { p_booth_id: 1, p_candidate_id: candidates[0].id }), 'Bilik sedang terkunci'),
+  rejects(rpc(bilik, 'cast_vote', { p_booth_id: 1, p_candidate_ids: ballot(0) }), 'Bilik sedang terkunci'),
 )
 await check('panitia unlocks Bilik 1; booth device is told live', async () => {
   await rpc(panitia, 'assign_voter_to_booth', { p_voter_id: v0, p_booth_id: 1 })
@@ -245,10 +252,21 @@ await check('#2 no per-candidate numbers in public responses while open', async 
   assert(!Object.keys(c.data ?? {}).some((k) => /vote|count|tally/i.test(k)), 'candidate row has a count field')
   return 'public_results = [], turnout has totals only'
 })
+await check('incomplete or doubled ballot is refused; booth stays open', async () => {
+  if (races.length > 1) {
+    await rejects(rpc(bilik, 'cast_vote', { p_booth_id: 1, p_candidate_ids: [ballot(0)[0]] }), 'Pilihan tidak lengkap')
+    const sameRace = candidates.filter((c) => c.race === races[0]).map((c) => c.id)
+    await rejects(rpc(bilik, 'cast_vote', { p_booth_id: 1, p_candidate_ids: sameRace }), 'Pilihan tidak lengkap')
+  }
+  await rejects(rpc(bilik, 'cast_vote', { p_booth_id: 1, p_candidate_ids: [...ballot(0), ballot(1)[0]] }), 'Pilihan tidak lengkap')
+  await rejects(rpc(bilik, 'cast_vote', { p_booth_id: 1, p_candidate_ids: ballot(0).map(() => crypto.randomUUID()) }), 'Pilihan tidak lengkap')
+  assert((await boothStatus(1)) === 'terbuka', 'booth 1 locked by a refused ballot')
+  return `${races.length} race(s): ${races.join(', ')}`
+})
 await check('#5 double tap records exactly one vote', async () => {
   const calls = await Promise.allSettled([
-    rpc(bilik, 'cast_vote', { p_booth_id: 1, p_candidate_id: candidates[0].id }),
-    rpc(bilik, 'cast_vote', { p_booth_id: 1, p_candidate_id: candidates[0].id }),
+    rpc(bilik, 'cast_vote', { p_booth_id: 1, p_candidate_ids: ballot(0) }),
+    rpc(bilik, 'cast_vote', { p_booth_id: 1, p_candidate_ids: ballot(0) }),
   ])
   const ok = calls.filter((c) => c.status === 'fulfilled').length
   assert(ok === 1, `${ok} of 2 simultaneous calls succeeded`)
@@ -271,7 +289,7 @@ await check('#6 three booths voting at the same moment all count', async () => {
   await rpc(panitia, 'assign_voter_to_booth', { p_voter_id: v1, p_booth_id: 1 })
   await rpc(panitia, 'assign_voter_to_booth', { p_voter_id: v2, p_booth_id: 2 })
   await rpc(panitia, 'assign_voter_to_booth', { p_voter_id: v3, p_booth_id: 3 })
-  await Promise.all([1, 2, 3].map((b) => rpc(bilik, 'cast_vote', { p_booth_id: b, p_candidate_id: candidates[(b - 1) % candidates.length].id })))
+  await Promise.all([1, 2, 3].map((b) => rpc(bilik, 'cast_vote', { p_booth_id: b, p_candidate_ids: ballot(b - 1) })))
   return await expectIntegrity(4)
 })
 await check('#10 demo_simulate(150) keeps integrity green; results stay hidden', async () => {
@@ -290,14 +308,14 @@ await check('#9 close publishes results; totals match turnout', async () => {
   const sum = r.reduce((s, x) => s + x.vote_count, 0)
   const t = await turnout()
   assert(r.length === candidates.length, `${r.length} result rows`)
-  assert(sum === t.voted_count && t.status === 'ditutup', `sum ${sum} vs turnout ${t.voted_count} (${t.status})`)
+  assert(sum === t.voted_count * races.length && t.status === 'ditutup', `sum ${sum} vs ${races.length} × turnout ${t.voted_count} (${t.status})`)
   return `${r.map((x) => x.vote_count).join(' + ')} = ${sum}`
 })
 await check('#9 results reach the public page live', () =>
   waitFor(() => publicEvents.some((e) => e.table === 'public_results'), 'public_results event'),
 )
 await check('#9 booths reject votes after close', () =>
-  rejects(rpc(bilik, 'cast_vote', { p_booth_id: 1, p_candidate_id: candidates[0].id }), 'sudah ditutup'),
+  rejects(rpc(bilik, 'cast_vote', { p_booth_id: 1, p_candidate_ids: ballot(0) }), 'sudah ditutup'),
 )
 await check('#2 no per-candidate Realtime payload before close', async () => {
   const early = publicEvents.filter((e) => e.table === 'public_results' && e.at < closedAt)

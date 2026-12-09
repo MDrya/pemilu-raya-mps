@@ -185,6 +185,17 @@ export function Valance() {
   )
 }
 
+/** Just the scalloped valance strip, for staff screens that need the room. */
+export function ValanceStrip({ className = '' }: { className?: string }) {
+  return (
+    <div
+      aria-hidden
+      className={`pointer-events-none h-[clamp(22px,4.5vw,64px)] ${className}`}
+      style={{ backgroundImage: `url(${theme('valance')})`, backgroundSize: 'auto 100%', backgroundRepeat: 'repeat-x' }}
+    />
+  )
+}
+
 interface SparkleSpec {
   top: string
   left: string

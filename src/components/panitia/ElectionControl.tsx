@@ -37,10 +37,10 @@ export default function ElectionControl({
   return (
     <section
       aria-labelledby="kendali"
-      className="flex flex-wrap items-center justify-between gap-6 rounded-2xl bg-white p-5 ring-1 ring-line sm:p-6"
+      className="flex flex-wrap items-center justify-between gap-6 circus-panel rounded-2xl p-5 sm:p-6"
     >
       <div className="grid gap-3">
-        <h2 id="kendali" className="text-sm font-semibold tracking-widest text-muted uppercase">
+        <h2 id="kendali" className="font-sub text-base tracking-widest text-[#b8125f] uppercase">
           Status pemungutan suara
         </h2>
         <StatusBadge status={election.status} />

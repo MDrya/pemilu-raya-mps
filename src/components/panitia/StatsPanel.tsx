@@ -12,8 +12,8 @@ export default function StatsPanel({
   const percentage = turnout.total_dpt > 0 ? (turnout.voted_count / turnout.total_dpt) * 100 : 0
 
   return (
-    <section aria-labelledby="statistik" className="rounded-2xl bg-white p-5 ring-1 ring-line">
-      <h2 id="statistik" className="text-sm font-semibold tracking-widest text-muted uppercase">
+    <section aria-labelledby="statistik" className="circus-panel rounded-2xl p-5">
+      <h2 id="statistik" className="font-sub text-base tracking-widest text-[#b8125f] uppercase">
         Partisipasi
       </h2>
       <p className="mt-2 flex items-baseline gap-2">
@@ -22,7 +22,7 @@ export default function StatsPanel({
         <span className="ml-auto font-display text-2xl font-bold tabular-nums">{formatPercent(percentage)}%</span>
       </p>
       <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-paper ring-1 ring-line">
-        <div className="h-full rounded-full bg-ink transition-[width] duration-700" style={{ width: `${percentage}%` }} />
+        <div className="circus-stripes h-full rounded-full transition-[width] duration-700" style={{ width: `${percentage}%` }} />
       </div>
 
       {!integrity && <p className="mt-5 text-sm text-muted">Memeriksa integritas data…</p>}

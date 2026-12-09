@@ -21,9 +21,9 @@ delete from public.public_turnout;
 insert into public.election (id, name, status)
 values (1, 'PEMIRA IMDI ITB 2027', 'belum_dibuka');
 
-insert into public.candidates (kind, nomor_urut, ketua_nama, wakil_nama, visi, misi, accent_color)
+insert into public.candidates (race, kind, nomor_urut, ketua_nama, wakil_nama, visi, misi, accent_color)
 values
-  ('calon', 1, 'Prins Muhammad Raynor Akbar', null,
+  ('cakahim', 'calon', 1, 'Prins Muhammad Raynor Akbar', null,
    'Menjadikan IMDI ITB sebagai himpunan yang terbuka, solid, dan bergerak nyata untuk seluruh anggotanya.',
    array[
      'Membuka forum aspirasi rutin di setiap angkatan.',
@@ -32,7 +32,19 @@ values
      'Mendorong budaya berkarya, berkolaborasi, dan berprestasi di Desain Interior ITB.'
    ],
    '#b8125f'),
-  ('kotak_kosong', 2, 'Kotak Kosong', null,
+  ('cakahim', 'kotak_kosong', 2, 'Kotak Kosong', null,
+   'Pilih kotak kosong jika Anda tidak menyetujui calon tunggal. Calon tunggal hanya terpilih jika memperoleh lebih dari 50% suara; jika tidak, calon dinyatakan tidak terpilih.',
+   '{}'::text[],
+   '#2337b3'),
+  ('casenat', 'calon', 1, 'Citra Christiani Siregar', null,
+   'Menjadi senator yang membawa suara anggota IMDI ITB ke tingkat KM ITB secara jujur dan terbuka.',
+   array[
+     'Menyerap aspirasi anggota IMDI secara rutin di setiap angkatan.',
+     'Menyampaikan kepentingan IMDI dalam setiap sidang Kongres KM ITB.',
+     'Melaporkan hasil kerja senator kepada anggota secara berkala dan transparan.'
+   ],
+   '#7a1fa2'),
+  ('casenat', 'kotak_kosong', 2, 'Kotak Kosong', null,
    'Pilih kotak kosong jika Anda tidak menyetujui calon tunggal. Calon tunggal hanya terpilih jika memperoleh lebih dari 50% suara; jika tidak, calon dinyatakan tidak terpilih.',
    '{}'::text[],
    '#2337b3');

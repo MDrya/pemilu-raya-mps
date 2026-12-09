@@ -73,7 +73,7 @@ voters.sort((a, b) => a.nim.localeCompare(b.nim))
 
 const candidateRows = CANDIDATES.map(
   (c) =>
-    `  (${sql(c.kind)}, ${c.nomor_urut}, ${sql(c.ketua_nama)}, ${sql(c.wakil_nama)},\n` +
+    `  (${sql(c.race)}, ${sql(c.kind)}, ${c.nomor_urut}, ${sql(c.ketua_nama)}, ${sql(c.wakil_nama)},\n` +
     `   ${sql(c.visi)},\n` +
     `   ${textArray(c.misi)},\n` +
     `   ${sql(c.accent_color)})`,
@@ -109,7 +109,7 @@ delete from public.public_turnout;
 insert into public.election (id, name, status)
 values (1, ${sql(ELECTION.name)}, 'belum_dibuka');
 
-insert into public.candidates (kind, nomor_urut, ketua_nama, wakil_nama, visi, misi, accent_color)
+insert into public.candidates (race, kind, nomor_urut, ketua_nama, wakil_nama, visi, misi, accent_color)
 values
 ${candidateRows.join(',\n')};
 

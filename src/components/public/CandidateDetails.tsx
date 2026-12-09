@@ -1,5 +1,5 @@
 import { motion, type Variants } from 'motion/react'
-import { isKotakKosong } from '../../lib/candidates'
+import { calonTitle, isKotakKosong } from '../../lib/candidates'
 import { formatNomor, initials } from '../../lib/format'
 import type { Candidate } from '../../lib/types'
 import { EmptyBoxIcon } from '../icons'
@@ -59,7 +59,7 @@ export function PairNames({ candidate }: { candidate: Candidate }) {
   return (
     <dl className="grid gap-3">
       <div>
-        <dt className={term}>{candidate.wakil_nama ? 'Calon Ketua' : 'Calon Ketua Himpunan'}</dt>
+        <dt className={term}>{candidate.wakil_nama ? 'Calon Ketua' : calonTitle(candidate)}</dt>
         <dd className={name}>{candidate.ketua_nama}</dd>
       </div>
       {candidate.wakil_nama && (

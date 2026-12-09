@@ -96,8 +96,8 @@ export default function VoterDesk({
   }
 
   return (
-    <section aria-labelledby="verifikasi" className="rounded-2xl bg-white p-5 ring-1 ring-line sm:p-6">
-      <h2 id="verifikasi" className="font-display text-2xl font-bold">
+    <section aria-labelledby="verifikasi" className="circus-panel rounded-2xl p-5 sm:p-6">
+      <h2 id="verifikasi" className="font-[Sandana] text-3xl text-[#b8125f]">
         Verifikasi Pemilih
       </h2>
       <p className="mt-1 text-sm text-muted">Cari berdasarkan NIM atau nama, pilih pemilih, lalu buka bilik.</p>

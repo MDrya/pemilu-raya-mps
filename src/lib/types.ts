@@ -16,8 +16,13 @@ export interface Election {
 
 export type CandidateKind = 'calon' | 'kotak_kosong'
 
+/** The positions on the ballot: Ketua Himpunan and Senator. */
+export type Race = 'cakahim' | 'casenat'
+
 export interface Candidate {
   id: string
+  /** Which race this option belongs to. Nomor urut and kotak kosong are per race. */
+  race: Race
   /** 'calon' = a person or pair; 'kotak_kosong' = the empty-box option. */
   kind: CandidateKind
   nomor_urut: number

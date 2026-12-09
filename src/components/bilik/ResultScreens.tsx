@@ -1,6 +1,8 @@
 import { motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { CheckIcon } from '../icons'
+import { Confetti } from '../circus/Circus'
+import { theme } from '../circus/theme'
 
 // Short, so the booth is ready for the next voter quickly (35-minute voting window).
 export const THANKS_SECONDS = 3
@@ -25,21 +27,34 @@ export function ThanksScreen({ onDone }: { onDone: () => void }) {
   return (
     <div
       role="status"
-      className="flex min-h-svh flex-col items-center justify-center gap-8 bg-ink px-8 text-center text-paper"
+      className="relative flex min-h-svh flex-col items-center justify-center gap-8 overflow-hidden px-8 text-center text-[#fff4dc]"
+      style={{
+        backgroundImage: `radial-gradient(ellipse at 50% 40%, rgb(255 244 220 / 0.25), transparent 65%), url(${theme('curtain-fabric')})`,
+        backgroundSize: 'auto, auto 100%',
+      }}
     >
-      <motion.span
-        initial={{ scale: 0.4, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ type: 'spring', stiffness: 260, damping: 18 }}
-        className="flex size-32 items-center justify-center rounded-full bg-emerald-500 text-white"
-      >
-        <CheckIcon width={72} height={72} strokeWidth={2.5} />
-      </motion.span>
-      <div>
-        <h1 className="font-display text-5xl font-extrabold tracking-tight sm:text-6xl">Suara Anda telah tercatat.</h1>
-        <p className="mt-4 text-2xl text-paper/80 sm:text-3xl">Terima kasih telah memilih.</p>
+      <Confetti count={70} />
+      <span aria-hidden className="relative flex items-center justify-center">
+        <img
+          src={theme('sunburst-gold')}
+          alt=""
+          className="absolute w-72 max-w-none opacity-70"
+          style={{ animation: 'circus-spin 14s linear infinite' }}
+        />
+        <motion.span
+          initial={{ scale: 0.4, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ type: 'spring', stiffness: 260, damping: 18 }}
+          className="relative flex size-32 items-center justify-center rounded-full bg-[#e9b949] text-[#2a1238] ring-4 ring-[#fff4dc]"
+        >
+          <CheckIcon width={72} height={72} strokeWidth={2.5} />
+        </motion.span>
+      </span>
+      <div className="relative">
+        <h1 className="gold-text font-[Sandana] text-5xl sm:text-7xl">Suara Anda telah tercatat.</h1>
+        <p className="font-sub mt-4 text-2xl text-[#fff4dc]/90 sm:text-3xl">Terima kasih telah memilih.</p>
       </div>
-      <p className="text-lg text-paper/60 tabular-nums">Layar terkunci dalam {Math.max(left, 0)} detik…</p>
+      <p className="relative text-lg text-[#fff4dc]/75 tabular-nums">Layar terkunci dalam {Math.max(left, 0)} detik…</p>
     </div>
   )
 }

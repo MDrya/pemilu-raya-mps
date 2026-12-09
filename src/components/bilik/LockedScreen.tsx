@@ -2,6 +2,17 @@ import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useAuth } from '../../lib/auth'
 import type { ElectionStatus } from '../../lib/types'
+import { Sparkles } from '../circus/Circus'
+import { theme } from '../circus/theme'
+
+const SPARKLES = [
+  { top: '14%', left: '12%', size: 34, delay: 0, variant: 'a' as const },
+  { top: '22%', left: '84%', size: 42, delay: 0.8, variant: 'b' as const },
+  { top: '70%', left: '8%', size: 26, delay: 1.6, variant: 'b' as const },
+  { top: '78%', left: '90%', size: 30, delay: 0.4, variant: 'a' as const },
+  { top: '46%', left: '93%', size: 20, delay: 2, variant: 'a' as const },
+  { top: '50%', left: '4%', size: 22, delay: 1.2, variant: 'b' as const },
+]
 
 const HOLD_MS = 2000
 
@@ -64,24 +75,40 @@ export default function LockedScreen({
   const cancelHold = () => clearTimeout(holdTimer.current)
 
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center gap-8 px-8 text-center">
-      <span aria-hidden className="relative flex size-4">
-        <span className="absolute inset-0 animate-ping rounded-full bg-ink/20 [animation-duration:2.5s]" />
-        <span className="relative size-4 rounded-full bg-ink/30" />
-      </span>
-      <h1
-        onPointerDown={startHold}
-        onPointerUp={cancelHold}
-        onPointerLeave={cancelHold}
-        onContextMenu={(e) => e.preventDefault()}
-        className="font-display text-7xl font-extrabold tracking-tight sm:text-8xl"
-      >
-        {label}
-      </h1>
-      <p className="max-w-xl text-2xl text-muted sm:text-3xl">
+    <div className="relative flex min-h-svh flex-col items-center justify-center gap-8 px-8 text-center">
+      <Sparkles spots={SPARKLES} />
+      {/* Spotlight on the sign. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute top-0 left-1/2 h-[70vh] w-[min(720px,100vw)] -translate-x-1/2 opacity-50 mix-blend-screen"
+        style={{
+          background: 'radial-gradient(ellipse at 50% 0%, rgb(255 244 220 / 0.5), transparent 65%)',
+          animation: 'circus-spotlight 9s ease-in-out infinite',
+        }}
+      />
+      <img
+        src={theme('hat')}
+        alt=""
+        aria-hidden
+        className="relative w-32 drop-shadow-[0_12px_18px_rgb(0_0_0/0.45)] sm:w-40"
+        style={{ animation: 'circus-bob 4s ease-in-out infinite' }}
+      />
+      {/* The booth name on a marquee of bulbs. Hold it 2 s for the staff menu. */}
+      <div className="circus-marquee relative px-10 py-6 sm:px-14 sm:py-8">
+        <h1
+          onPointerDown={startHold}
+          onPointerUp={cancelHold}
+          onPointerLeave={cancelHold}
+          onContextMenu={(e) => e.preventDefault()}
+          className="font-[Sandana] text-7xl leading-none text-[#b8125f] drop-shadow-[0_2px_0_rgb(154_106_18/0.6)] sm:text-8xl"
+        >
+          {label}
+        </h1>
+      </div>
+      <p className="font-sub relative max-w-xl text-2xl text-[#fff4dc] sm:text-3xl">
         {NOTE[electionStatus ?? 'dibuka']}
       </p>
-      {!live && <p className="fixed bottom-6 text-sm text-muted">Menyambungkan ulang…</p>}
+      {!live && <p className="fixed bottom-6 text-sm text-[#fff4dc]/80">Menyambungkan ulang…</p>}
       {menuOpen && <StaffMenu onClose={() => setMenuOpen(false)} />}
     </div>
   )

@@ -55,7 +55,8 @@
 
 /* The swirl stays put while the page scrolls. A fixed layer instead of
    background-attachment: fixed, which repaints badly and is ignored on phones. */
-.circus::before {
+.circus::before,
+.circus-backdrop::before {
   content: '';
   position: fixed;
   inset: 0;
@@ -132,7 +133,7 @@
 .circus-stripes {
   background-image: repeating-linear-gradient(
     -45deg,
-    var(--circus-magenta) 0 14px,
+    var(--circus-magenta, #b8125f) 0 14px,
     #f7d9a8 14px 28px
   );
   background-size: 40px 40px;
@@ -369,4 +370,20 @@
 @keyframes circus-beam {
   from { transform: rotate(var(--from)); }
   to { transform: rotate(var(--to)); }
+}
+
+/* =============================================================================
+   Staff screens (panitia control room, booth kiosk): the circus backdrop with
+   the normal dark-on-light tokens, so dense UI keeps its readable Inter text.
+   ============================================================================= */
+.circus-backdrop {
+  position: relative;
+  background-color: #0f1872;
+  isolation: isolate;
+}
+
+/* A cream ticket panel with a gold edge, in place of the plain white cards. */
+.circus-panel {
+  background: linear-gradient(#fff8e8, #fbecd0);
+  box-shadow: 0 0 0 3px #e9b949, 0 18px 40px -18px rgb(0 0 0 / 0.55);
 }

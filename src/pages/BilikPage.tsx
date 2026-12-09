@@ -2,12 +2,14 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import BallotScreen from '../components/bilik/BallotScreen'
-import ConfirmVote from '../components/bilik/ConfirmVote'
+import ConfirmVote, { type Pick } from '../components/bilik/ConfirmVote'
 import LockedScreen from '../components/bilik/LockedScreen'
 import { ErrorScreen, ThanksScreen } from '../components/bilik/ResultScreens'
 import { useBooth } from '../components/bilik/useBooth'
+import { ValanceStrip } from '../components/circus/Circus'
 import FullPageMessage from '../components/ui/FullPageMessage'
 import { ELECTION } from '../config/election'
+import { groupByRace } from '../lib/candidates'
 import { callRpc } from '../lib/rpc'
 import type { Candidate } from '../lib/types'
 
@@ -46,9 +48,10 @@ function Screen({ id, children }: { id: string; children: ReactNode }) {
 
 function Kiosk({ boothId }: { boothId: number }) {
   const { booth, candidates, electionStatus, error, live, refresh } = useBooth(boothId)
-  // A choice belongs to one unlock session (identified by unlocked_at), so a
-  // cancel + re-unlock by panitia never carries over a previous voter's choice.
-  const [choice, setChoice] = useState<{ session: string; candidate: Candidate } | null>(null)
+  // The choices so far, one per race in ballot order. They belong to one unlock
+  // session (identified by unlocked_at), so a cancel + re-unlock by panitia never
+  // carries over a previous voter's choices.
+  const [ballot, setBallot] = useState<{ session: string; picks: Pick[] } | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [outcome, setOutcome] = useState<Outcome | null>(null)
   // Synchronous guard: blocks a second tap even before React re-renders.
@@ -82,21 +85,28 @@ function Kiosk({ boothId }: { boothId: number }) {
   }
 
   const session = booth.status === 'terbuka' ? booth.unlocked_at : null
+  const races = groupByRace(candidates)
   // While submitting, the booth may already read 'terkunci' (our own vote locked
   // it) before the response arrives; keep the dialog up until it does.
-  const chosen = choice && (choice.session === session || submitting) ? choice.candidate : null
+  const picks = ballot && (ballot.session === session || submitting) ? ballot.picks : []
+  const step = Math.min(picks.length, Math.max(races.length - 1, 0))
+  const complete = races.length > 0 && picks.length >= races.length
+
+  const choose = (candidate: Candidate) =>
+    session && setBallot({ session, picks: [...picks, { race: races[picks.length].race, candidate }] })
+  const back = () => setBallot((b) => b && { ...b, picks: b.picks.slice(0, -1) })
 
   async function castVote() {
-    if (!chosen || inFlight.current) return
+    if (!complete || inFlight.current) return
     inFlight.current = true
     setSubmitting(true)
     try {
-      await callRpc('cast_vote', { p_booth_id: boothId, p_candidate_id: chosen.id })
+      await callRpc('cast_vote', { p_booth_id: boothId, p_candidate_ids: picks.map((p) => p.candidate.id) })
       setOutcome({ kind: 'thanks' })
     } catch (e) {
       setOutcome({ kind: 'error', message: (e as Error).message })
     } finally {
-      setChoice(null)
+      setBallot(null)
       setSubmitting(false)
       inFlight.current = false
       refresh()
@@ -121,14 +131,23 @@ function Kiosk({ boothId }: { boothId: number }) {
         }}
       />
     )
+  } else if ((booth.status === 'terbuka' || submitting) && races.length === 0) {
+    screenId = 'empty'
+    screen = <FullPageMessage title="Belum ada calon">Silakan panggil panitia.</FullPageMessage>
   } else if (booth.status === 'terbuka' || submitting) {
-    screenId = 'ballot'
+    // One race at a time; the confirmation opens over the last one.
+    screenId = `ballot-${step}`
     screen = (
       <BallotScreen
         label={booth.label}
-        candidates={candidates}
-        disabled={submitting}
-        onChoose={(candidate) => session && setChoice({ session, candidate })}
+        race={races[step].race}
+        step={step}
+        steps={races.length}
+        candidates={races[step].candidates}
+        disabled={submitting || complete}
+        onChoose={choose}
+        onBack={step > 0 ? back : undefined}
+        backLabel={step > 0 ? `Kembali ke pilihan ${races[step - 1].race.title}` : undefined}
       />
     )
   } else {
@@ -137,19 +156,15 @@ function Kiosk({ boothId }: { boothId: number }) {
   }
 
   return (
-    <div className="min-h-svh select-none">
+    <div className="circus-backdrop min-h-svh select-none">
+      <ValanceStrip className="absolute inset-x-0 top-0 z-10" />
       <AnimatePresence mode="wait">
         <Screen id={screenId} key={screenId}>
           {screen}
         </Screen>
       </AnimatePresence>
-      {chosen && !outcome && (
-        <ConfirmVote
-          candidate={chosen}
-          submitting={submitting}
-          onBack={() => setChoice(null)}
-          onConfirm={castVote}
-        />
+      {complete && !outcome && (
+        <ConfirmVote picks={picks} submitting={submitting} onBack={back} onConfirm={castVote} />
       )}
     </div>
   )

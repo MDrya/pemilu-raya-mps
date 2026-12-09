@@ -43,8 +43,8 @@ export default function BoothMonitor({ booths, onChanged }: { booths: Booth[]; o
   }
 
   return (
-    <section aria-labelledby="monitor-bilik">
-      <h2 id="monitor-bilik" className="mb-3 text-sm font-semibold tracking-widest text-muted uppercase">
+    <section aria-labelledby="monitor-bilik" className="circus-panel rounded-2xl p-5">
+      <h2 id="monitor-bilik" className="mb-3 font-sub text-base tracking-widest text-[#b8125f] uppercase">
         Monitor bilik
       </h2>
       {booths.length === 0 && (

@@ -48,7 +48,7 @@ export default function DemoTools({
   return (
     <section
       aria-labelledby="mode-demo"
-      className="rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50/60 p-5"
+      className="rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50 p-5"
     >
       <div className="flex items-center justify-between gap-3">
         <h2 id="mode-demo" className="text-sm font-semibold tracking-widest text-amber-900 uppercase">
