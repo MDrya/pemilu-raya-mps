@@ -20,8 +20,10 @@ async function searchVoters(term: string): Promise<Voter[]> {
   const clean = term.replace(/[%_,()*\\]/g, '').trim()
   if (!clean) return []
   const query = getSupabase().from('voters').select('id, nim, angkatan, nama, status').order('nim').limit(RESULT_LIMIT)
+  // Digits match anywhere in the NIM: the full NIM ("17324046"), its start
+  // ("17324"), or just the last digits ("046", one hit per angkatan).
   const { data, error } = await (/^\d+$/.test(clean)
-    ? query.ilike('nim', `${clean}%`)
+    ? query.ilike('nim', `%${clean}%`)
     : query.ilike('nama', `%${clean}%`))
   if (error) throw error
   return data as Voter[]
@@ -112,7 +114,7 @@ export default function VoterDesk({
           type="search"
           autoFocus
           autoComplete="off"
-          placeholder="Ketik NIM (mis. 17324…) atau nama"
+          placeholder="NIM (lengkap atau 3 digit terakhir) atau nama"
           value={term}
           onChange={(e) => {
             setTerm(e.target.value)
