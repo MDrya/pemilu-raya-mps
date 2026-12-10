@@ -5,7 +5,7 @@ import AnimatedNumber from '../AnimatedNumber'
 import SectionHeading from './SectionHeading'
 
 const NOTE = {
-  belum_dibuka: 'Pemungutan suara belum dibuka. Angka partisipasi akan bergerak langsung begitu bilik dibuka.',
+  belum_dibuka: 'Pemungutan suara belum dibuka.',
   dibuka: 'Hasil penghitungan akan diumumkan setelah pemungutan suara ditutup.',
   ditutup: 'Pemungutan suara telah ditutup. Ini adalah angka partisipasi akhir.',
 }

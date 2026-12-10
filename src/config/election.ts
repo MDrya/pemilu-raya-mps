@@ -97,16 +97,15 @@ export const CANDIDATES: Candidate[] = [
     race: 'cakahim',
     kind: 'calon',
     nomor_urut: 1,
-    ketua_nama: 'Prins Muhammad Raynor Akbar',
+    ketua_nama: 'Theo Andrew Natama Manik',
     wakil_nama: null,
-    // PLACEHOLDER visi & misi — replace with the candidate's own text when it's ready,
-    // then run `npm run seed:generate`.
-    visi: 'Menjadikan IMDI ITB sebagai himpunan yang terbuka, solid, dan bergerak nyata untuk seluruh anggotanya.',
+    // Visi & misi as written on the candidate's registration form.
+    visi: 'IMDI ITB sebagai ruang kolaboratif yang inklusif, partisipatif, dan berkelanjutan dalam mengembangkan potensi anggota, serta menghasilkan karya dan kontribusi yang berdampak bagi masyarakat.',
     misi: [
-      'Membuka forum aspirasi rutin di setiap angkatan.',
-      'Menjalankan program kerja himpunan secara transparan dengan laporan berkala.',
-      'Memperkuat komunikasi antara anggota, Badan Pengurus, dan program studi.',
-      'Mendorong budaya berkarya, berkolaborasi, dan berprestasi di Desain Interior ITB.',
+      'Mengembangkan ekosistem kekaryaan.',
+      'Memperluas relasi dan peluang profesional.',
+      'Memberikan dampak baik bagi masyarakat.',
+      'Membangun keakraban, rasa memiliki, dan partisipasi yang bermakna.',
     ],
     accent_color: '#b8125f', // circus magenta
     photo_url: null,
@@ -128,14 +127,15 @@ export const CANDIDATES: Candidate[] = [
     race: 'casenat',
     kind: 'calon',
     nomor_urut: 1,
-    ketua_nama: 'Citra Christiani Siregar',
+    ketua_nama: 'Mayla Khalishah Ghassani',
     wakil_nama: null,
-    // PLACEHOLDER visi & misi — replace with the candidate's own text when it's ready.
-    visi: 'Menjadi senator yang membawa suara anggota IMDI ITB ke tingkat KM ITB secara jujur dan terbuka.',
+    // Visi & misi as written on the candidate's registration form.
+    visi: 'Mewujudkan kesenatoran IMDI-ITB sebagai ruang yang inklusif, transparan, dan terpercaya. Bersifat proaktif dalam menjangkau seluruh massa untuk menumbuhkan kesadaran akan isu-isu, keberanian bersuara, serta keterhubungan yang utuh dengan KM ITB.',
     misi: [
-      'Menyerap aspirasi anggota IMDI secara rutin di setiap angkatan.',
-      'Menyampaikan kepentingan IMDI dalam setiap sidang Kongres KM ITB.',
-      'Melaporkan hasil kerja senator kepada anggota secara berkala dan transparan.',
+      'Mencerdaskan massa secara rutin dan relevan.',
+      'Menyediakan wadah aspirasi yang terlihat, setara, dan aman.',
+      'Membangun rasa memiliki dan keterlibatan massa.',
+      'Membangun tim yang kooperatif dan terus bertumbuh.',
     ],
     accent_color: '#7a1fa2', // circus purple
     photo_url: null,

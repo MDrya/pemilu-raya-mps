@@ -23,25 +23,26 @@ values (1, 'PEMIRA IMDI ITB 2027', 'belum_dibuka');
 
 insert into public.candidates (race, kind, nomor_urut, ketua_nama, wakil_nama, visi, misi, accent_color)
 values
-  ('cakahim', 'calon', 1, 'Prins Muhammad Raynor Akbar', null,
-   'Menjadikan IMDI ITB sebagai himpunan yang terbuka, solid, dan bergerak nyata untuk seluruh anggotanya.',
+  ('cakahim', 'calon', 1, 'Theo Andrew Natama Manik', null,
+   'IMDI ITB sebagai ruang kolaboratif yang inklusif, partisipatif, dan berkelanjutan dalam mengembangkan potensi anggota, serta menghasilkan karya dan kontribusi yang berdampak bagi masyarakat.',
    array[
-     'Membuka forum aspirasi rutin di setiap angkatan.',
-     'Menjalankan program kerja himpunan secara transparan dengan laporan berkala.',
-     'Memperkuat komunikasi antara anggota, Badan Pengurus, dan program studi.',
-     'Mendorong budaya berkarya, berkolaborasi, dan berprestasi di Desain Interior ITB.'
+     'Mengembangkan ekosistem kekaryaan.',
+     'Memperluas relasi dan peluang profesional.',
+     'Memberikan dampak baik bagi masyarakat.',
+     'Membangun keakraban, rasa memiliki, dan partisipasi yang bermakna.'
    ],
    '#b8125f'),
   ('cakahim', 'kotak_kosong', 2, 'Kotak Kosong', null,
    'Pilih kotak kosong jika Anda tidak menyetujui calon tunggal. Calon tunggal hanya terpilih jika memperoleh lebih dari 50% suara; jika tidak, calon dinyatakan tidak terpilih.',
    '{}'::text[],
    '#2337b3'),
-  ('casenat', 'calon', 1, 'Citra Christiani Siregar', null,
-   'Menjadi senator yang membawa suara anggota IMDI ITB ke tingkat KM ITB secara jujur dan terbuka.',
+  ('casenat', 'calon', 1, 'Mayla Khalishah Ghassani', null,
+   'Mewujudkan kesenatoran IMDI-ITB sebagai ruang yang inklusif, transparan, dan terpercaya. Bersifat proaktif dalam menjangkau seluruh massa untuk menumbuhkan kesadaran akan isu-isu, keberanian bersuara, serta keterhubungan yang utuh dengan KM ITB.',
    array[
-     'Menyerap aspirasi anggota IMDI secara rutin di setiap angkatan.',
-     'Menyampaikan kepentingan IMDI dalam setiap sidang Kongres KM ITB.',
-     'Melaporkan hasil kerja senator kepada anggota secara berkala dan transparan.'
+     'Mencerdaskan massa secara rutin dan relevan.',
+     'Menyediakan wadah aspirasi yang terlihat, setara, dan aman.',
+     'Membangun rasa memiliki dan keterlibatan massa.',
+     'Membangun tim yang kooperatif dan terus bertumbuh.'
    ],
    '#7a1fa2'),
   ('casenat', 'kotak_kosong', 2, 'Kotak Kosong', null,

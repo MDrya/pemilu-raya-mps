@@ -1,11 +1,11 @@
 # PEMIRA IMDI ITB 2027 — E-Voting Booth System
 
-A semi-offline polling-room system for a student election: the Ketua Himpunan of IMDI ITB, voted on
-4 December 2026. Voting happens on committee-provided devices in a closed room; anyone can watch live turnout
+A semi-offline polling-room system for a student election: the Ketua Himpunan and the Senator of IMDI ITB,
+voted on 11 December 2026. Voting happens on committee-provided devices in a closed room; anyone can watch live turnout
 online; per-candidate results stay sealed until voting closes.
 
-> The ballot is a single candidate, Prins Muhammad Raynor Akbar (shown with his permission), against
-> **kotak kosong** (the empty box). **No real voter data is in this repository**: the seed ships fictional
+> The ballot has two races, each a single candidate against **kotak kosong** (the empty box): Theo Andrew
+> Natama Manik for Ketua Himpunan and Mayla Khalishah Ghassani for Senator. **No real voter data is in this repository**: the seed ships fictional
 > demo voters, and the real voter list (DPT) is imported from a git-ignored `private/` folder.
 >
 > It started as a portfolio demo for a school election; that three-pair version is tagged
