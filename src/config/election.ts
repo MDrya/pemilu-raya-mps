@@ -79,8 +79,12 @@ export function activeStage(status: ElectionStatus, today = new Date()): number 
  */
 export const ONLINE = {
   emailDomain: 'mahasiswa.itb.ac.id',
-  /** "Masuk dengan Microsoft": Supabase's Azure provider, limited to ITB's tenant. */
-  microsoft: true,
+  /**
+   * "Masuk dengan Microsoft": Supabase's Azure provider, limited to ITB's tenant.
+   * Off: students can't register apps in ITB's tenant (portal says "You don't have
+   * access"). Turn on once ITB IT registers the app.
+   */
+  microsoft: false,
   /** One-time code emailed to <NIM>@mahasiswa.itb.ac.id (needs custom SMTP in Supabase). */
   emailCode: true,
 }
