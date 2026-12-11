@@ -30,6 +30,7 @@ export function useMockPublicData() {
     turnout: { total_dpt: TOTAL_DPT, voted_count: votedCount, status },
     // Like the real database: nothing per-candidate until voting closes.
     results: status === 'ditutup' ? mockResults(votedCount, tie) : [],
+    onlineOpen: status === 'dibuka',
     error: null,
     live: true,
     refresh: () => {},

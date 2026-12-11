@@ -19,6 +19,21 @@ export default function ElectionControl({
   const notify = useToast()
   const [confirming, setConfirming] = useState<ElectionStatus | null>(null)
   const [pending, setPending] = useState(false)
+  const [confirmingOnline, setConfirmingOnline] = useState(false)
+
+  async function setOnline(open: boolean) {
+    setPending(true)
+    try {
+      await callRpc('set_online_voting', { p_open: open })
+      notify(open ? 'Pemungutan suara online dibuka.' : 'Pemungutan suara online ditutup.')
+      setConfirmingOnline(false)
+      onChanged()
+    } catch (e) {
+      notify((e as Error).message, 'error')
+    } finally {
+      setPending(false)
+    }
+  }
 
   async function apply(next: ElectionStatus) {
     setPending(true)
@@ -69,6 +84,22 @@ export default function ElectionControl({
             {anyBoothOpen && (
               <p className="text-sm text-amber-800">Masih ada bilik terbuka. Tunggu atau batalkan dulu.</p>
             )}
+            <div className="mt-2 flex items-center gap-3 rounded-xl bg-white/70 px-3 py-2 ring-1 ring-line">
+              <span className="text-sm">
+                Online (akun ITB):{' '}
+                <strong className={election.online_open ? 'text-emerald-700' : 'text-muted'}>
+                  {election.online_open ? 'Dibuka' : 'Ditutup'}
+                </strong>
+              </span>
+              <Button
+                variant={election.online_open ? 'secondary' : 'circus'}
+                className="min-h-10 px-4 text-sm"
+                loading={pending && !confirming}
+                onClick={() => (election.online_open ? setOnline(false) : setConfirmingOnline(true))}
+              >
+                {election.online_open ? 'Tutup Online' : 'Buka Online'}
+              </Button>
+            </div>
           </>
         )}
         {election.status === 'ditutup' && (
@@ -87,6 +118,17 @@ export default function ElectionControl({
         onCancel={() => setConfirming(null)}
       >
         Panitia dapat mulai membuka bilik untuk pemilih. Angka partisipasi di halaman publik akan bergerak langsung.
+      </ConfirmDialog>
+      <ConfirmDialog
+        open={confirmingOnline}
+        title="Buka pemungutan suara online?"
+        confirmLabel="Ya, Buka Online"
+        loading={pending}
+        onConfirm={() => setOnline(true)}
+        onCancel={() => setConfirmingOnline(false)}
+      >
+        Pemilih di DPT dapat memilih lewat halaman /online dengan akun NIM@mahasiswa.itb.ac.id. Setiap pemilih tetap
+        hanya satu suara, di bilik atau online.
       </ConfirmDialog>
       <ConfirmDialog
         open={confirming === 'ditutup'}

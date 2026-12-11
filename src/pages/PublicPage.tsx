@@ -34,7 +34,7 @@ const scrollToResults = () =>
   document.getElementById('hasil')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
 function PublicView({ data, extra }: { data: PublicData; extra?: ReactNode }) {
-  const { candidates, turnout, results, error, live, refresh } = data
+  const { candidates, turnout, results, onlineOpen, error, live, refresh } = data
   const status = turnout?.status ?? null
   const showResults = status === 'ditutup' && results.length > 0 && candidates
 
@@ -87,7 +87,12 @@ function PublicView({ data, extra }: { data: PublicData; extra?: ReactNode }) {
 
       {/* Above the curtain (z-20), so no content is ever hidden behind it. */}
       <main className="relative z-30 mx-auto max-w-6xl px-4 sm:px-6">
-        <Hero status={status} candidates={candidates ?? CANDIDATES} totalDpt={turnout?.total_dpt ?? null} />
+        <Hero
+          status={status}
+          candidates={candidates ?? CANDIDATES}
+          totalDpt={turnout?.total_dpt ?? null}
+          onlineOpen={onlineOpen}
+        />
 
         {turnout && candidates ? (
           <>

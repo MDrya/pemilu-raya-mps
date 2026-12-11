@@ -5,9 +5,12 @@ import type { Integrity, PublicTurnout } from '../../lib/types'
 export default function StatsPanel({
   turnout,
   integrity,
+  onlineCount = null,
 }: {
   turnout: PublicTurnout
   integrity: Integrity | null
+  /** Of the voters who have voted, how many did so online. */
+  onlineCount?: number | null
 }) {
   const percentage = turnout.total_dpt > 0 ? (turnout.voted_count / turnout.total_dpt) * 100 : 0
 
@@ -24,6 +27,12 @@ export default function StatsPanel({
       <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-paper ring-1 ring-line">
         <div className="circus-stripes h-full rounded-full transition-[width] duration-700" style={{ width: `${percentage}%` }} />
       </div>
+      {onlineCount !== null && (
+        <p className="mt-2 text-sm text-muted">
+          Di bilik <strong className="text-ink tabular-nums">{formatInt(Math.max(turnout.voted_count - onlineCount, 0))}</strong>
+          {' · '}Online <strong className="text-ink tabular-nums">{formatInt(onlineCount)}</strong>
+        </p>
+      )}
 
       {!integrity && <p className="mt-5 text-sm text-muted">Memeriksa integritas data…</p>}
       {integrity && (

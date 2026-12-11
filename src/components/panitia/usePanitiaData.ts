@@ -24,6 +24,7 @@ export function usePanitiaData() {
   const [booths, setBooths] = useState<Booth[]>([])
   const [turnout, setTurnout] = useState<PublicTurnout | null>(null)
   const [integrity, setIntegrity] = useState<Integrity | null>(null)
+  const [onlineCount, setOnlineCount] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [live, setLive] = useState(false)
   /** Increments after every successful refresh, so dependent views can refetch. */
@@ -34,22 +35,24 @@ export function usePanitiaData() {
     const request = ++latestRequest.current
     const supabase = getSupabase()
     try {
-      const [e, b, t, i] = await Promise.all([
-        supabase.from('election').select('name, status, opened_at, closed_at, demo_tools').single(),
+      const [e, b, t, i, o] = await Promise.all([
+        supabase.from('election').select('name, status, opened_at, closed_at, demo_tools, online_open').single(),
         supabase
           .from('booths')
           .select('id, label, status, unlocked_at, booth_assignments(voters(nim, nama))')
           .order('id'),
         supabase.from('public_turnout').select('total_dpt, voted_count, status').single(),
         supabase.rpc('get_integrity').single(),
+        supabase.rpc('online_vote_count'),
       ])
       if (request !== latestRequest.current) return // a newer refresh is in flight
-      const failed = [e, b, t, i].find((r) => r.error)
+      const failed = [e, b, t, i, o].find((r) => r.error)
       if (failed?.error) throw failed.error
       setElection(e.data as Election)
       setBooths((b.data as unknown as BoothRow[]).map(toBooth))
       setTurnout(t.data as PublicTurnout)
       setIntegrity(i.data as Integrity)
+      setOnlineCount(o.data as number | null)
       setError(null)
       setVersion((v) => v + 1)
     } catch (err) {
@@ -89,5 +92,5 @@ export function usePanitiaData() {
     }
   }, [refresh])
 
-  return { election, booths, turnout, integrity, error, live, version, refresh }
+  return { election, booths, turnout, integrity, onlineCount, error, live, version, refresh }
 }

@@ -12,6 +12,17 @@ export interface Election {
   closed_at: string | null
   /** false on the real voting day: Reset/Simulasi are hidden and refused. */
   demo_tools: boolean
+  /** Online voting with ITB accounts is switched on (only meaningful while 'dibuka'). */
+  online_open: boolean
+}
+
+/** What /online knows about the signed-in student (my_online_ballot). */
+export interface OnlineBallot {
+  state: 'bukan_itb' | 'bukan_dpt' | VoterStatus
+  nim: string | null
+  nama: string | null
+  online_open: boolean
+  election_status: ElectionStatus
 }
 
 export type CandidateKind = 'calon' | 'kotak_kosong'
@@ -75,6 +86,8 @@ export interface PublicResult {
 /** What the public page renders, from Supabase or from mock data. */
 export interface PublicData {
   candidates: Candidate[] | null
+  /** Online voting is open right now (status 'dibuka' and the online switch on). */
+  onlineOpen: boolean
   turnout: PublicTurnout | null
   results: PublicResult[]
   error: string | null

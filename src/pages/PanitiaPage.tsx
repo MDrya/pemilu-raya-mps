@@ -24,7 +24,7 @@ const PAGE_SPARKLES = Array.from({ length: 12 }, (_, i) => ({
 
 function Dashboard() {
   const { auth, signOut } = useAuth()
-  const { election, booths, turnout, integrity, error, live, version, refresh } = usePanitiaData()
+  const { election, booths, turnout, integrity, onlineCount, error, live, version, refresh } = usePanitiaData()
 
   useEffect(() => {
     document.title = `Panitia — ${ELECTION.name}`
@@ -104,7 +104,7 @@ function Dashboard() {
           <VoterDesk booths={booths} electionStatus={election.status} version={version} onChanged={refresh} />
           <div className="grid gap-6">
             <BoothMonitor booths={booths} onChanged={refresh} />
-            <StatsPanel turnout={turnout} integrity={integrity} />
+            <StatsPanel turnout={turnout} integrity={integrity} onlineCount={onlineCount} />
             {/* Hidden on the real voting day (election.demo_tools = false). */}
             {election.demo_tools && (
               <DemoTools

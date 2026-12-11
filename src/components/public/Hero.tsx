@@ -1,4 +1,5 @@
 import { motion } from 'motion/react'
+import { Link } from 'react-router'
 import { useState, type CSSProperties } from 'react'
 import { ELECTION } from '../../config/election'
 import { hasKotakKosong, isKotakKosong } from '../../lib/candidates'
@@ -27,11 +28,14 @@ export default function Hero({
   status,
   candidates,
   totalDpt,
+  onlineOpen = false,
 }: {
   /** null while loading. */
   status: ElectionStatus | null
   candidates: Candidate[]
   totalDpt: number | null
+  /** Show the "vote online" button (voting open and the online switch on). */
+  onlineOpen?: boolean
 }) {
   // The show starts after the curtain opens (if it plays on this load).
   const [intro] = useState(() => (curtainWillPlay() ? 2.1 : 0.3))
@@ -102,6 +106,17 @@ export default function Hero({
             <span className="inline-block h-11 w-56 animate-pulse rounded-full bg-white/20" aria-label="Memuat status" />
           )}
         </div>
+        {onlineOpen && (
+          <div className="mt-5 flex flex-col items-center gap-2">
+            <Link
+              to="/online"
+              className="font-sub inline-flex min-h-13 items-center gap-2 rounded-full bg-[#b8125f] px-7 text-lg text-[#fff4dc] shadow-[0_10px_24px_-10px_rgb(0_0_0/0.6)] ring-2 ring-[#e9b949] transition hover:-translate-y-0.5 hover:bg-[#9c0f50]"
+            >
+              Pilih Online dengan Akun ITB <span aria-hidden>→</span>
+            </Link>
+            <p className="text-sm text-[#fff4dc]/80">Masuk dengan NIM@mahasiswa.itb.ac.id. Satu akun, satu suara.</p>
+          </div>
+        )}
       </motion.div>
 
       {/* Hat in the middle, balls on either side. */}

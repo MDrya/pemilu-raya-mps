@@ -72,6 +72,19 @@ export function activeStage(status: ElectionStatus, today = new Date()): number 
   return active
 }
 
+/**
+ * Online voting with the student's ITB account (branch pemilu-online). The
+ * address is always <NIM>@mahasiswa.itb.ac.id. Turn a sign-in method off here
+ * if it is not set up in Supabase (see supabase/ONLINE_VOTING.md).
+ */
+export const ONLINE = {
+  emailDomain: 'mahasiswa.itb.ac.id',
+  /** "Masuk dengan Microsoft": Supabase's Azure provider, limited to ITB's tenant. */
+  microsoft: true,
+  /** One-time code emailed to <NIM>@mahasiswa.itb.ac.id (needs custom SMTP in Supabase). */
+  emailCode: true,
+}
+
 export interface RaceInfo {
   id: Race
   /** The position, e.g. "Ketua Himpunan". */

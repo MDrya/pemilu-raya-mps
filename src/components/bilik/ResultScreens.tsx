@@ -7,7 +7,8 @@ import { theme } from '../circus/theme'
 // Short, so the booth is ready for the next voter quickly (35-minute voting window).
 export const THANKS_SECONDS = 3
 
-export function ThanksScreen({ onDone }: { onDone: () => void }) {
+/** Without onDone (online voting) there is no countdown: the page just stays. */
+export function ThanksScreen({ onDone }: { onDone?: () => void }) {
   const [left, setLeft] = useState(THANKS_SECONDS)
   // Held in a ref so parent re-renders (e.g. Realtime refreshes) don't restart the countdown.
   const onDoneRef = useRef(onDone)
@@ -15,14 +16,16 @@ export function ThanksScreen({ onDone }: { onDone: () => void }) {
     onDoneRef.current = onDone
   })
 
+  const counting = onDone !== undefined
   useEffect(() => {
+    if (!counting) return
     const tick = setInterval(() => setLeft((s) => s - 1), 1000)
-    const done = setTimeout(() => onDoneRef.current(), THANKS_SECONDS * 1000)
+    const done = setTimeout(() => onDoneRef.current?.(), THANKS_SECONDS * 1000)
     return () => {
       clearInterval(tick)
       clearTimeout(done)
     }
-  }, [])
+  }, [counting])
 
   return (
     <div
@@ -56,7 +59,9 @@ export function ThanksScreen({ onDone }: { onDone: () => void }) {
         <h1 className="gold-text font-[Sandana] text-5xl sm:text-7xl">Suara Anda telah tercatat.</h1>
         <p className="font-sub mt-4 text-2xl text-[#fff4dc]/90 sm:text-3xl">Terima kasih telah memilih.</p>
       </div>
-      <p className="relative text-lg text-[#fff4dc]/75 tabular-nums">Layar terkunci dalam {Math.max(left, 0)} detik…</p>
+      <p className="relative text-lg text-[#fff4dc]/75 tabular-nums">
+        {counting ? `Layar terkunci dalam ${Math.max(left, 0)} detik…` : 'Anda sudah keluar. Halaman ini boleh ditutup.'}
+      </p>
     </div>
   )
 }
