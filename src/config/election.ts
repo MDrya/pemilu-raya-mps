@@ -58,7 +58,8 @@ export const VOTING_STAGE = 4
 
 /**
  * Which timeline stage to highlight. While voting is open or closed the election
- * status decides; before that, the latest stage whose start date has passed.
+ * status decides; before that, the latest stage whose start date has passed, up to
+ * the voting stage (so on voting day it is highlighted before the polls open).
  */
 export function activeStage(status: ElectionStatus, today = new Date()): number {
   if (status === 'dibuka') return VOTING_STAGE
@@ -66,7 +67,7 @@ export function activeStage(status: ElectionStatus, today = new Date()): number 
   const todayKey = today.toLocaleDateString('sv-SE') // YYYY-MM-DD in local time
   let active = 0
   TIMELINE.forEach((stage, i) => {
-    if (i < VOTING_STAGE && stage.start <= todayKey) active = i
+    if (i <= VOTING_STAGE && stage.start <= todayKey) active = i
   })
   return active
 }
