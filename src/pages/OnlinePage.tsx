@@ -97,6 +97,34 @@ function OutlookButton({ className = '' }: { className?: string }) {
   )
 }
 
+const OUTLOOK_APP = {
+  open: 'ms-outlook://',
+  ios: 'https://apps.apple.com/app/microsoft-outlook/id951937596',
+  android: 'https://play.google.com/store/apps/details?id=com.microsoft.office.outlook',
+}
+
+/** Fallback when Outlook on the web shows an error: the Outlook phone app. */
+function OutlookAppHint({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
+  const link = tone === 'dark' ? 'text-[#f6d778] underline underline-offset-2' : 'text-[#0f6cbd] underline underline-offset-2'
+  return (
+    <span className={`block text-xs leading-relaxed ${tone === 'dark' ? 'text-[#fff4dc]/80' : 'text-muted'}`}>
+      Outlook web error? Pakai <strong>aplikasi Outlook</strong> di HP:{' '}
+      <a href={OUTLOOK_APP.open} className={link}>
+        buka aplikasi
+      </a>
+      {' · '}
+      <a href={OUTLOOK_APP.ios} target="_blank" rel="noopener noreferrer" className={link}>
+        App Store
+      </a>
+      {' · '}
+      <a href={OUTLOOK_APP.android} target="_blank" rel="noopener noreferrer" className={link}>
+        Google Play
+      </a>
+      . Masuk dengan akun NIM@{ONLINE.emailDomain}.
+    </span>
+  )
+}
+
 /** Step-by-step help next to the sign-in card; the current step is highlighted. */
 function Guide({ codeSent }: { codeSent: boolean }) {
   const steps: { title: string; body: ReactNode; active: boolean }[] = [
@@ -111,8 +139,10 @@ function Guide({ codeSent }: { codeSent: boolean }) {
         <>
           <OutlookButton className="mt-2" />
           <span className="mt-2 block">
-            Masuk dengan <strong>NIM@{ONLINE.emailDomain}</strong> dan kata sandi akun Microsoft ITB Anda. Di HP
-            bisa juga lewat aplikasi Outlook.
+            Masuk dengan <strong>NIM@{ONLINE.emailDomain}</strong> dan kata sandi akun Microsoft ITB Anda.
+          </span>
+          <span className="mt-1.5 block">
+            <OutlookAppHint tone="dark" />
           </span>
         </>
       ),
@@ -284,6 +314,7 @@ function SignIn() {
               Kode dikirim ke <strong>{sentTo}</strong>. Buka email ITB Anda dan masukkan kodenya.
             </p>
             <OutlookButton />
+            <OutlookAppHint />
             <label className="block text-sm font-medium">
               Kode
               <input
