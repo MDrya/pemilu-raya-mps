@@ -29,7 +29,19 @@ const input =
 const itbEmail = (nim: string) => `${nim}@${ONLINE.emailDomain}`
 
 /** The circus stage every non-ballot screen of /online sits on. */
-function Stage({ title, subtitle, children }: { title: string; subtitle?: ReactNode; children: ReactNode }) {
+function Stage({
+  title,
+  subtitle,
+  aside,
+  children,
+}: {
+  title: string
+  subtitle?: ReactNode
+  /** Shown to the left of the card on wide screens, below it on phones. */
+  aside?: ReactNode
+  children: ReactNode
+}) {
+  const card = <div className="circus-panel w-full max-w-sm rounded-3xl p-6 text-left sm:p-8">{children}</div>
   return (
     <main className="circus-backdrop flex min-h-svh flex-col">
       <ValanceStrip />
@@ -45,7 +57,14 @@ function Stage({ title, subtitle, children }: { title: string; subtitle?: ReactN
         <p className="font-sub mt-4 text-sm tracking-[0.28em] text-[#f6d778] uppercase">{ELECTION.title}</p>
         <h1 className="gold-text mt-1 font-[Sandana] text-4xl text-balance sm:text-5xl">{title}</h1>
         {subtitle && <p className="font-sub mt-2 max-w-md text-[#fff4dc]/85">{subtitle}</p>}
-        <div className="circus-panel mt-8 w-full max-w-sm rounded-3xl p-6 text-left sm:p-8">{children}</div>
+        {aside ? (
+          <div className="mt-8 grid w-full max-w-4xl items-start justify-items-center gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
+            <div className="order-2 w-full lg:order-1">{aside}</div>
+            <div className="order-1 flex w-full justify-center lg:order-2">{card}</div>
+          </div>
+        ) : (
+          <div className="mt-8 flex w-full justify-center">{card}</div>
+        )}
         <Link to="/" className="font-sub mt-8 inline-block text-[#fff4dc]/85 hover:text-white">
           ← Kembali ke halaman publik
         </Link>
@@ -60,6 +79,98 @@ function Alert({ children }: { children: ReactNode }) {
     <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800 ring-1 ring-red-200">
       {children}
     </p>
+  )
+}
+
+const OUTLOOK_URL = 'https://outlook.office.com/mail/'
+
+function OutlookButton({ className = '' }: { className?: string }) {
+  return (
+    <a
+      href={OUTLOOK_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#0f6cbd] px-4 text-sm font-semibold text-white ring-2 ring-[#e9b949] hover:bg-[#115ea3] ${className}`}
+    >
+      Buka Outlook ITB <span aria-hidden>↗</span>
+    </a>
+  )
+}
+
+/** Step-by-step help next to the sign-in card; the current step is highlighted. */
+function Guide({ codeSent }: { codeSent: boolean }) {
+  const steps: { title: string; body: ReactNode; active: boolean }[] = [
+    {
+      title: 'Tulis NIM, tekan Kirim kode',
+      body: <>NIM 8 digit Anda, mis. 17325022. Kode dikirim ke email ITB Anda.</>,
+      active: !codeSent,
+    },
+    {
+      title: 'Buka Outlook ITB',
+      body: (
+        <>
+          <OutlookButton className="mt-2" />
+          <span className="mt-2 block">
+            Masuk dengan <strong>NIM@{ONLINE.emailDomain}</strong> dan kata sandi akun Microsoft ITB Anda. Di HP
+            bisa juga lewat aplikasi Outlook.
+          </span>
+        </>
+      ),
+      active: codeSent,
+    },
+    {
+      title: 'Cari email kodenya',
+      body: (
+        <>
+          Subjek <strong>"Kode masuk PEMIRA IMDI 2027"</strong>. Tidak ada di Inbox? Cek tab <strong>Other</strong>{' '}
+          dan folder <strong>Junk Email</strong>.
+        </>
+      ),
+      active: codeSent,
+    },
+    {
+      title: 'Kembali ke halaman ini, ketik kodenya',
+      body: <>Tekan Masuk. Kode hanya berlaku sebentar; jika kedaluwarsa, tekan "Ganti NIM / kirim ulang".</>,
+      active: codeSent,
+    },
+    {
+      title: 'Pilih, lalu konfirmasi',
+      body: <>Pilih Ketua Himpunan, lalu Senator, dan tekan "Ya, Saya Yakin". Anda otomatis keluar setelahnya.</>,
+      active: false,
+    },
+  ]
+  return (
+    <section
+      aria-labelledby="cara-memilih"
+      id="panduan"
+      className="mx-auto w-full max-w-sm scroll-mt-6 rounded-3xl bg-[#0b1260]/75 p-6 text-left text-[#fff4dc] ring-2 ring-[#e9b949]/70 backdrop-blur-sm sm:p-7 lg:max-w-none"
+    >
+      <h2 id="cara-memilih" className="gold-text font-[Sandana] text-3xl">
+        Cara memilih online
+      </h2>
+      <ol className="mt-5 grid gap-4">
+        {steps.map((step, i) => (
+          <li key={step.title} className={`flex gap-3 transition-opacity ${step.active ? '' : 'opacity-75'}`}>
+            <span
+              aria-hidden
+              className={`flex size-8 shrink-0 items-center justify-center rounded-full font-display text-base font-bold ${
+                step.active ? 'bg-[#e9b949] text-[#2a1238] ring-2 ring-[#fff4dc]' : 'bg-white/10 text-[#f6d778] ring-1 ring-[#e9b949]/60'
+              }`}
+            >
+              {i + 1}
+            </span>
+            <div className="min-w-0 pt-1 text-sm leading-relaxed">
+              <p className={`font-semibold ${step.active ? 'text-[#f6d778]' : 'text-[#fff4dc]'}`}>{step.title}</p>
+              <div className="text-[#fff4dc]/85">{step.body}</div>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-5 rounded-xl bg-white/10 px-4 py-3 text-xs leading-relaxed text-[#fff4dc]/85">
+        Satu NIM hanya satu suara, di bilik atau online. Pilihan Anda rahasia: sistem tidak mencatat siapa memilih apa.
+        Kendala? Hubungi panitia.
+      </p>
+    </section>
   )
 }
 
@@ -114,6 +225,7 @@ function SignIn() {
 
   return (
     <Stage
+      aside={<Guide codeSent={sentTo !== null} />}
       title="Pemilihan Online"
       subtitle={`Masuk dengan akun ITB Anda (NIM@${ONLINE.emailDomain}). Satu akun, satu suara.`}
     >
@@ -171,6 +283,7 @@ function SignIn() {
             <p className="text-sm">
               Kode dikirim ke <strong>{sentTo}</strong>. Buka email ITB Anda dan masukkan kodenya.
             </p>
+            <OutlookButton />
             <label className="block text-sm font-medium">
               Kode
               <input
@@ -206,6 +319,9 @@ function SignIn() {
         )}
 
         {error && <Alert>{error}</Alert>}
+        <a href="#panduan" className="text-center text-sm text-[#b8125f] underline underline-offset-4 lg:hidden">
+          Bingung? Lihat panduan langkah demi langkah ↓
+        </a>
       </div>
     </Stage>
   )
