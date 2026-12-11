@@ -34,7 +34,7 @@ export default function Hero({
   status: ElectionStatus | null
   candidates: Candidate[]
   totalDpt: number | null
-  /** Show the "vote online" button (voting open and the online switch on). */
+  /** Online voting is open right now (voting open and the online switch on). */
   onlineOpen?: boolean
 }) {
   // The show starts after the curtain opens (if it plays on this load).
@@ -106,7 +106,8 @@ export default function Hero({
             <span className="inline-block h-11 w-56 animate-pulse rounded-full bg-white/20" aria-label="Memuat status" />
           )}
         </div>
-        {onlineOpen && (
+        {/* Always there until voting closes; /online explains when online voting isn't open yet. */}
+        {status && status !== 'ditutup' && (
           <div className="mt-5 flex flex-col items-center gap-2">
             <Link
               to="/online"
@@ -114,7 +115,11 @@ export default function Hero({
             >
               Pilih Online dengan Akun ITB <span aria-hidden>→</span>
             </Link>
-            <p className="text-sm text-[#fff4dc]/80">Masuk dengan NIM@mahasiswa.itb.ac.id. Satu akun, satu suara.</p>
+            <p className="text-sm text-[#fff4dc]/80">
+              {onlineOpen
+                ? 'Masuk dengan NIM@mahasiswa.itb.ac.id. Satu akun, satu suara.'
+                : 'Pemilihan online dibuka oleh panitia saat pemungutan suara berlangsung.'}
+            </p>
           </div>
         )}
       </motion.div>
