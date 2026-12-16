@@ -1,0 +1,423 @@
+@import 'tailwindcss';
+
+/* Design tokens. Paslon accent colors live in src/config/election.ts. */
+@theme {
+  --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  --color-paper: #faf9f6;
+  --color-ink: #16181d;
+  --color-muted: #5f6470;
+  --color-line: #e4e2dc;
+}
+
+@layer base {
+  html {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ink;
+  }
+}
+
+/* =============================================================================
+   PEMIRA IMDI 2027 — "The Greatest Ringmaster" circus theme (public page only).
+   Inside .circus the design tokens switch to the circus palette, so existing
+   utilities (text-ink, text-muted, ring-line, bg-paper) adapt. Cards use
+   .circus-card, which switches the tokens back to dark-on-cream.
+   Assets live in public/theme (from the PEMIRA graphics kit).
+   ============================================================================= */
+
+@font-face {
+  font-family: 'Sandana';
+  src: url('/fonts/Sandana.ttf') format('truetype');
+  font-display: swap;
+}
+
+.circus {
+  --color-ink: #fff4dc;
+  --color-muted: #cfd5ff;
+  --color-line: rgb(255 255 255 / 0.22);
+  --color-paper: #0f1872;
+  --font-display: 'Sandana', 'Bricolage Grotesque', serif;
+  --font-sans: 'Esteban', 'Inter', serif;
+  --circus-blue: #1b2bb0;
+  --circus-magenta: #b8125f;
+  --circus-gold: #e9b949;
+  --circus-cream: #fff4dc;
+
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  background-color: #0f1872;
+  isolation: isolate;
+}
+
+/* The swirl stays put while the page scrolls. A fixed layer instead of
+   background-attachment: fixed, which repaints badly and is ignored on phones. */
+.circus::before,
+.circus-backdrop::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgb(255 255 255 / 0.14), transparent 60%),
+    linear-gradient(rgb(10 16 90 / 0.55), rgb(10 16 90 / 0.75)),
+    url('/theme/bg-swirl.webp');
+  background-size: auto, auto, cover;
+  background-position: center;
+}
+
+.circus-card {
+  --color-ink: #2a1238;
+  --color-muted: #6d5b78;
+  --color-line: #ead9b8;
+  --color-paper: #fbecd0;
+  color: var(--color-ink);
+  background: linear-gradient(#fff8e8, #fbecd0);
+  box-shadow: 0 0 0 3px var(--circus-gold, #e9b949), 0 18px 40px -18px rgb(0 0 0 / 0.55);
+}
+
+/* A marquee frame of bulbs around any box, drawn in CSS so it is seamless at
+   any size: the pink band is the border (one unrepeated pink-paper texture),
+   the inner panel is the cream paper, gold lines inside and out, and the bulbs
+   sit on a ring layer. `space` spreads the bulbs evenly so every corner gets one. */
+.circus-marquee {
+  --band: 22px;
+  position: relative;
+  border: var(--band) solid transparent;
+  border-radius: 12px;
+  background:
+    url('/theme/marquee-paper.webp') center / cover padding-box,
+    url('/theme/pink-paper.webp') center / cover border-box;
+  box-shadow:
+    inset 0 0 0 3px #e9b949,
+    inset 0 0 18px rgb(154 106 18 / 0.25),
+    0 0 0 3px #e9b949,
+    0 18px 40px -16px rgb(0 0 0 / 0.55);
+}
+.circus-marquee::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--band));
+  padding: var(--band);
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+      circle,
+      #e9bfa6 0 calc(var(--band) * 0.17),
+      #d48aa8 calc(var(--band) * 0.22),
+      rgb(184 18 95 / 0.55) calc(var(--band) * 0.27),
+      transparent calc(var(--band) * 0.3)
+    )
+    0 0 / var(--band) var(--band) space;
+  /* Only the ring (the band) shows the bulbs, not the inner panel. */
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+@media (min-width: 40rem) {
+  .circus-marquee {
+    --band: 30px;
+  }
+}
+
+.font-sub {
+  font-family: 'Stoke', 'Esteban', serif;
+}
+
+.gold-text {
+  color: #f6d778;
+  text-shadow: 0 2px 0 #9a6a12, 0 6px 18px rgb(0 0 0 / 0.45);
+}
+
+.circus-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--circus-magenta, #b8125f) 0 14px,
+    #f7d9a8 14px 28px
+  );
+  background-size: 40px 40px;
+  animation: circus-stripes 1.2s linear infinite;
+}
+
+@keyframes circus-stripes {
+  to { background-position: 40px 0; }
+}
+@keyframes circus-twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.7) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.05) rotate(12deg); }
+}
+@keyframes circus-bob {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-14px) rotate(3deg); }
+}
+@keyframes circus-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes circus-sway {
+  0%, 100% { transform: rotate(-1.2deg); }
+  50% { transform: rotate(1.2deg); }
+}
+@keyframes circus-ring {
+  0%, 100% { transform: rotate(0deg); }
+  15% { transform: rotate(18deg); }
+  30% { transform: rotate(-16deg); }
+  45% { transform: rotate(12deg); }
+  60% { transform: rotate(-8deg); }
+  75% { transform: rotate(4deg); }
+}
+@keyframes circus-curtain-left {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-102%); }
+}
+@keyframes circus-curtain-right {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(102%); }
+}
+@keyframes circus-burst {
+  0% { opacity: 1; transform: translate(0, 0) scale(0.4) rotate(0deg); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1) rotate(var(--rot)); }
+}
+@keyframes circus-spotlight {
+  0%, 100% { transform: translateX(-18%) rotate(-8deg); }
+  50% { transform: translateX(18%) rotate(8deg); }
+}
+
+/* Dark-on-cream tokens without the card frame (e.g. inside a marquee). */
+.circus-light {
+  --color-ink: #2a1238;
+  --color-muted: #6d5b78;
+  --color-line: #ead9b8;
+  --color-paper: #fbecd0;
+  color: var(--color-ink);
+}
+
+/* The pink ribbon, sized to its text: the two tails keep their shape (left and
+   right 330px of the 1100x340 source), only the front band stretches. The band
+   fills the top ~60% of the ribbon, so the text sits in that part. */
+.circus-ribbon {
+  --h: 62px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--h);
+  padding-bottom: calc(var(--h) * 0.38);
+  border-style: solid;
+  border-width: 0 calc(var(--h) * 0.97);
+  border-image: url('/theme/ribbon.webp') 0 330 fill / 0 calc(var(--h) * 0.97) stretch;
+  white-space: nowrap;
+}
+@media (min-width: 40rem) {
+  .circus-ribbon {
+    --h: 78px;
+  }
+}
+
+/* On screens wider than the 1600px curtain top, fade its side edges into the
+   drapes so there is no straight seam. */
+@media (min-width: 1600px) {
+  .circus-curtain-top {
+    mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%);
+  }
+}
+
+/* Keep the hero text clear of the curtain top (height 0.45 x its width).
+   Narrow screens: start below the whole curtain. Wider screens: the opening
+   between the swags is wide enough just below the center arch. */
+.circus-hero {
+  padding-top: calc(100vw * 0.46 + 0.75rem);
+}
+@media (min-width: 64rem) {
+  .circus-hero {
+    padding-top: calc(100vw * 0.26);
+  }
+}
+@media (min-width: 80rem) {
+  .circus-hero {
+    padding-top: calc(min(100vw, 1600px) * 0.21);
+  }
+}
+
+/* Magic hat affordance: the hint tag bobs, the glow pulses. */
+@keyframes circus-hint {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+@keyframes circus-glow {
+  0%, 100% { opacity: 0.55; scale: 0.85; }
+  50% { opacity: 1; scale: 1.08; }
+}
+
+/* =============================================================================
+   Showtime: the extra animation layer. Plain CSS keyframes on purpose, so they
+   play everywhere (Motion's reducedMotion="user" would mute the transforms).
+   ============================================================================= */
+
+/* Marquee chase: a brighter copy of the bulbs, shown only where a turning
+   conic sweep passes, so the light runs round the frame like a real marquee. */
+@property --chase {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+.circus-marquee::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--band));
+  padding: var(--band);
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+      circle,
+      #ffffff 0 calc(var(--band) * 0.2),
+      #fff6c4 calc(var(--band) * 0.26),
+      rgb(255 210 80 / 0.85) calc(var(--band) * 0.33),
+      rgb(255 210 80 / 0) calc(var(--band) * 0.5)
+    )
+    0 0 / var(--band) var(--band) space;
+  mask:
+    repeating-conic-gradient(from var(--chase), #000 0deg, #000 18deg, transparent 60deg 130deg, #000 180deg) intersect,
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: circus-chase 3.6s linear infinite;
+}
+@keyframes circus-chase {
+  to { --chase: 360deg; }
+}
+
+/* A glint of light sliding across the title sign every few seconds. */
+.circus-glint {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.circus-glint::before {
+  content: '';
+  position: absolute;
+  top: -30%;
+  bottom: -30%;
+  left: -45%;
+  width: 35%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.65) 50%, transparent);
+  transform: skewX(-18deg);
+  animation: circus-glint 5.5s ease-in-out infinite;
+  animation-delay: inherit;
+}
+@keyframes circus-glint {
+  0% { left: -45%; }
+  30%, 100% { left: 140%; }
+}
+
+/* Title letters tumble in one by one. */
+.circus-drop {
+  animation: circus-drop 0.9s cubic-bezier(0.25, 1.4, 0.4, 1) both;
+}
+@keyframes circus-drop {
+  0% { opacity: 0; transform: translateY(-140%) rotate(var(--r, 12deg)) scale(0.5); }
+  55% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+
+/* Tickets flip over into place (keeping their tilt). */
+.circus-flip {
+  animation: circus-flip 0.8s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+@keyframes circus-flip {
+  0% { opacity: 0; transform: perspective(600px) translateY(40px) rotate(var(--tilt, 0deg)) rotateX(-95deg); }
+  100% { opacity: 1; transform: perspective(600px) rotate(var(--tilt, 0deg)); }
+}
+
+/* Section ribbons unroll from the middle when they scroll into view. */
+.circus-unfurl {
+  clip-path: inset(-30% 50% -30% 50%);
+}
+[data-shown] .circus-unfurl {
+  animation: circus-unfurl 1s cubic-bezier(0.2, 0.9, 0.25, 1) 0.1s forwards;
+}
+@keyframes circus-unfurl {
+  to { clip-path: inset(-30% 0% -30% 0%); }
+}
+.circus-rise {
+  opacity: 0;
+}
+[data-shown] .circus-rise {
+  animation: circus-rise 0.7s cubic-bezier(0.2, 1.2, 0.4, 1) forwards;
+}
+@keyframes circus-rise {
+  from { opacity: 0; transform: translateY(14px) scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Confetti falling across the screen. */
+@keyframes circus-confetti {
+  0% { transform: translate(0, 0) rotate(0deg) rotateY(0deg); }
+  100% { transform: translate(var(--drift), 115vh) rotate(var(--spin)) rotateY(900deg); }
+}
+
+/* Sparkles left behind by the mouse pointer. */
+.circus-trail {
+  position: absolute;
+  pointer-events: none;
+  animation: circus-trail 0.9s ease-out forwards;
+}
+@keyframes circus-trail {
+  0% { opacity: 1; transform: scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: translate(var(--dx), 30px) scale(0.2) rotate(200deg); }
+}
+
+/* Spotlight beams: swing between two angles around their top (the lamp). */
+@keyframes circus-beam {
+  from { transform: rotate(var(--from)); }
+  to { transform: rotate(var(--to)); }
+}
+
+/* =============================================================================
+   Staff screens (panitia control room, booth kiosk): the circus backdrop with
+   the normal dark-on-light tokens, so dense UI keeps its readable Inter text.
+   ============================================================================= */
+.circus-backdrop {
+  position: relative;
+  background-color: #0f1872;
+  isolation: isolate;
+}
+
+/* A cream ticket panel with a gold edge, in place of the plain white cards. */
+.circus-panel {
+  background: linear-gradient(#fff8e8, #fbecd0);
+  box-shadow: 0 0 0 3px #e9b949, 0 18px 40px -18px rgb(0 0 0 / 0.55);
+}
+
+/* ── Circus scrollbar ─────────────────────────────────────────────────────
+   Navy track with a gold, striped "tent pole" thumb ringed in magenta.
+   WebKit/Blink get the full look; Firefox gets the colours only (it ignores
+   ::-webkit-scrollbar, and Chrome would let scrollbar-color override it). */
+::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+::-webkit-scrollbar-track {
+  background: linear-gradient(90deg, #0a1157, #16207f 50%, #0a1157);
+  box-shadow: inset 1px 0 0 rgb(233 185 73 / 0.35);
+}
+::-webkit-scrollbar-thumb {
+  border: 3px solid #0f1872;
+  border-radius: 999px;
+  background:
+    repeating-linear-gradient(135deg, rgb(184 18 95 / 0.55) 0 6px, transparent 6px 14px),
+    linear-gradient(90deg, #b8812a, #f6d778 45%, #fff1b8 55%, #e9b949);
+  box-shadow: inset 0 0 0 1px #b8125f;
+}
+::-webkit-scrollbar-thumb:hover {
+  background:
+    repeating-linear-gradient(135deg, rgb(184 18 95 / 0.75) 0 6px, transparent 6px 14px),
+    linear-gradient(90deg, #c8912f, #ffe08a 45%, #fff6cc 55%, #f2c45a);
+}
+::-webkit-scrollbar-corner {
+  background: #0a1157;
+}
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-color: #e9b949 #0f1872;
+  }
+}
